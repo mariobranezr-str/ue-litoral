@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pagos del estudiante</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F5BD8}a:hover{color:#163F99}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #EEF1F4; font-family: 'Inter', system-ui, sans-serif; color: #1E2833; position: relative">
+
+<aside style="flex: 1 1 240px; background: #0A1A2F; color: #FFFFFF; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<svg width="40" height="40" viewBox="0 0 64 64" role="img" aria-label="Escudo de la U.E. Litoral"><path d="M32 3L57 11V30C57 46 46 56 32 61C18 56 7 46 7 30V11Z" fill="#1F5BD8" stroke="#8FF3F4" stroke-width="2"></path><circle cx="32" cy="14" r="3.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"></circle><path d="M32 17.5V41M25 23H39M21 32C21 39 26 42 32 42C38 42 43 39 43 32" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"></path><path d="M15 47Q19.5 44 24 47T33 47T42 47T50 47M19 53Q23 50 27 53T35 53T45 53" fill="none" stroke="#1BC5C9" stroke-width="2.5" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">U.E. Litoral</span>
+</div>
+<nav style="display: flex; flex-direction: column; gap: 4px">
+<a href="Estudiante.dc.html" style="padding: 12px 14px; border-radius: 12px; color: #C3D0DD; text-decoration: none; font-size: 15px">Inicio</a>
+<a href="Estudiante.dc.html#materias" style="padding: 12px 14px; border-radius: 12px; color: #C3D0DD; text-decoration: none; font-size: 15px">Mis materias</a>
+<a href="Estudiante.dc.html#tareas" style="padding: 12px 14px; border-radius: 12px; color: #C3D0DD; text-decoration: none; font-size: 15px">Tareas</a>
+<a href="Estudiante.dc.html#notas" style="padding: 12px 14px; border-radius: 12px; color: #C3D0DD; text-decoration: none; font-size: 15px">Calificaciones</a>
+<a href="Estudiante.dc.html#horario" style="padding: 12px 14px; border-radius: 12px; color: #C3D0DD; text-decoration: none; font-size: 15px">Horario</a>
+<a href="Pagos.dc.html" style="padding: 12px 14px; border-radius: 12px; background: #1F5BD8; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600">Pagos</a>
+</nav>
+<div style="margin-top: auto; border-top: 1px solid #22406A; padding: 16px 8px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #1BC5C9; color: #0A1A2F; font-weight: 700; display: flex; align-items: center; justify-content: center">AQ</span>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Ana Quispe</span><span style="font-size: 12px; color: #9FB3C8">Estudiante · 3.º Sec. A</span></div>
+</div>
+<a href="Login.dc.html" style="color: #C3D0DD; font-size: 14px; text-decoration: none; padding: 8px 0">Cerrar sesión</a>
+</div>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px">Pagos y pensiones</h1>
+<span style="font-size: 15px; color: #4A5563">Gestión 2027 · Ana Quispe · 3.º Sec. A</span>
+</div>
+<span style="background: #FFF4E0; color: #6B4A06; border: 1px solid #F2D29B; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600">Modo demostración · sin cobros reales</span>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #4A5563">Pagado en la gestión</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: #0B7F86">{{paidTotal}}</span></div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #4A5563">Pendiente</span><span style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">{{pendingTotal}}</span></div>
+<div style="background: #FFFFFF; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #4A5563">Próximo vencimiento</span><span style="font-size: 18px; font-weight: 600">{{nextDue}}</span></div>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Estado de cuenta</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px">
+<thead><tr style="text-align: left; color: #4A5563; font-size: 13px"><th style="padding: 10px 8px; border-bottom: 1px solid #DDE2E8">Concepto</th><th style="padding: 10px 8px; border-bottom: 1px solid #DDE2E8">Vencimiento</th><th style="padding: 10px 8px; border-bottom: 1px solid #DDE2E8">Monto</th><th style="padding: 10px 8px; border-bottom: 1px solid #DDE2E8">Estado</th><th style="padding: 10px 8px; border-bottom: 1px solid #DDE2E8"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Acción</span></th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<tr>
+<td style="padding: 12px 8px; border-bottom: 1px solid #EEF1F4; font-weight: 600">{{r.concept}}</td>
+<td style="padding: 12px 8px; border-bottom: 1px solid #EEF1F4; color: #4A5563">{{r.due}}</td>
+<td style="padding: 12px 8px; border-bottom: 1px solid #EEF1F4">{{r.amount}}</td>
+<td style="padding: 12px 8px; border-bottom: 1px solid #EEF1F4"><span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.status}}</span></td>
+<td style="padding: 8px; border-bottom: 1px solid #EEF1F4; text-align: right">
+<sc-if value="{{r.canPay}}" hint-placeholder-val="{{false}}"><button onClick="{{r.pay}}" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: none; background: #1F5BD8; color: #FFFFFF; font-weight: 600; font-size: 14px; font-family: inherit; cursor: pointer">Pagar</button></sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Historial de pagos</h2>
+<sc-for list="{{history}}" as="h" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px solid #EEF1F4; padding: 10px 0; font-size: 15px"><span><strong>{{h.concept}}</strong> · {{h.method}}</span><span style="color: #4A5563">{{h.date}} · {{h.amount}}</span></div>
+</sc-for>
+</section>
+</main>
+
+<sc-if value="{{showModal}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; inset: 0; background: rgba(10,26,47,0.6); display: flex; align-items: flex-start; justify-content: center; padding: 120px 24px; box-sizing: border-box">
+<div role="dialog" aria-label="Pagar pensión de abril" style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 28px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; align-items: center; text-align: center">
+<sc-if value="{{showQR}}" hint-placeholder-val="{{true}}">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Pensión de abril</h2>
+<span style="font-size: 15px; color: #4A5563">Escanea el QR con la app de tu banco</span>
+<svg width="200" height="200" viewBox="0 0 21 21" role="img" aria-label="Código QR de ejemplo" style="border: 10px solid #FFFFFF; outline: 1px solid #DDE2E8; border-radius: 12px">
+<rect width="21" height="21" fill="#FFFFFF"></rect>
+<path fill="#0A1A2F" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"></path>
+<path fill="#FFFFFF" d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path>
+<path fill="#0A1A2F" d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2zM9 1h2v2H9zM8 4h1v3H8zM11 5h2v2h-2zM9 8h3v1H9zM1 9h2v2H1zM4 8h2v1H4zM14 9h2v2h-2zM18 8h2v3h-2zM8 11h1v2H8zM10 12h3v1h-3zM12 14h2v2h-2zM15 13h2v1h-2zM9 15h2v3H9zM15 16h3v2h-3zM19 15h1v4h-1zM12 18h2v2h-2zM16 19h2v1h-2z"></path>
+</svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700">Bs 450,00</span>
+<span style="font-size: 13px; color: #6B4A06; background: #FFF4E0; border-radius: 10px; padding: 8px 12px">QR de ejemplo: en esta versión no se realiza ningún cobro.</span>
+<div style="display: flex; gap: 10px; width: 100%">
+<button onClick="{{close}}" style="flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid #C5CDD6; background: #FFFFFF; font-weight: 600; font-size: 15px; font-family: inherit; color: #1E2833; cursor: pointer">Cancelar</button>
+<button onClick="{{confirm}}" style="flex: 1; min-height: 48px; border-radius: 14px; border: none; background: #1F5BD8; color: #FFFFFF; font-weight: 600; font-size: 15px; font-family: inherit; cursor: pointer">Simular pago</button>
+</div>
+</sc-if>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{false}}">
+<span style="width: 64px; height: 64px; border-radius: 50%; background: #1BC5C9; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0A1A2F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px">Pago registrado</h2>
+<span style="font-size: 15px; line-height: 1.6; color: #4A5563">Comprobante simulado N.º 000123 · Pensión de abril · Bs 450,00</span>
+<button onClick="{{close}}" style="width: 100%; min-height: 48px; border-radius: 14px; border: none; background: #0A1A2F; color: #FFFFFF; font-weight: 600; font-size: 15px; font-family: inherit; cursor: pointer">Listo</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { modal: null, paid: false };
+}
+renderVals() {
+const paid = this.state.paid;
+const ok = { bg: '#D9F5F6', fg: '#0A5E63', status: 'Pagado' };
+const pend = { bg: '#FFF4E0', fg: '#6B4A06', status: 'Pendiente' };
+const soon = { bg: '#E6EAEE', fg: '#1E2833', status: 'Por vencer' };
+const rows = [
+{ concept: 'Matrícula 2027', due: '05/02', amount: 'Bs 450,00', ...ok },
+{ concept: 'Pensión de febrero', due: '10/02', amount: 'Bs 450,00', ...ok },
+{ concept: 'Pensión de marzo', due: '10/03', amount: 'Bs 450,00', ...ok },
+{ concept: 'Pensión de abril', due: '10/04', amount: 'Bs 450,00', ...(paid ? ok : pend), canPay: !paid },
+{ concept: 'Pensión de mayo', due: '10/05', amount: 'Bs 450,00', ...soon },
+{ concept: 'Pensión de junio', due: '10/06', amount: 'Bs 450,00', ...soon }
+].map((r) => ({ canPay: false, ...r, pay: () => this.setState({ modal: 'qr' }) }));
+const history = [
+{ concept: 'Pensión de marzo', method: 'QR', date: '08/03', amount: 'Bs 450,00' },
+{ concept: 'Pensión de febrero', method: 'QR', date: '09/02', amount: 'Bs 450,00' },
+{ concept: 'Matrícula 2027', method: 'Secretaría', date: '03/02', amount: 'Bs 450,00' }
+];
+if (paid) history.unshift({ concept: 'Pensión de abril', method: 'QR (simulado)', date: 'Hoy', amount: 'Bs 450,00' });
+return {
+rows, history,
+paidTotal: paid ? 'Bs 1.800,00' : 'Bs 1.350,00',
+pendingTotal: paid ? 'Bs 0,00' : 'Bs 450,00',
+nextDue: paid ? 'Mayo · 10/05' : 'Abril · 10/04',
+showModal: this.state.modal !== null,
+showQR: this.state.modal === 'qr',
+showDone: this.state.modal === 'done',
+close: () => this.setState({ modal: null }),
+confirm: () => this.setState({ modal: 'done', paid: true })
+};
+}
+}
+</script>
+</body>
+</html>
