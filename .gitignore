@@ -1,0 +1,48 @@
+# Dependencias
+/vendor
+/node_modules
+
+# Entorno y secretos
+.env
+.env.backup
+.env.production
+.env.*.local
+auth.json
+
+# Compilados de Vite
+/public/build
+/public/hot
+/public/storage
+
+# Laravel
+/storage/*.key
+/storage/pail
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+/storage/logs/*
+!/storage/framework/cache/.gitignore
+!/storage/logs/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+.phpunit.result.cache
+.phpunit.cache
+.php-cs-fixer.cache
+/coverage
+
+# Docker (volúmenes locales)
+/docker/data
+
+# Editores y sistema operativo
+/.idea
+/.fleet
+/.vscode/*
+!/.vscode/extensions.json
+/.nova
+/.zed
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# NO ignorar: design/ es referencia aprobada del proyecto
