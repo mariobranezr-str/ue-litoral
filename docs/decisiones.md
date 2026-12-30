@@ -278,8 +278,9 @@ del lenguaje.
 páginas de instalación, release notes o starter kits. La autenticación de los starter kits
 la provee ahora **Laravel Fortify**, con login, registro, recuperación de contraseña,
 verificación de correo, limitación de intentos y, activados por defecto, doble factor
-(TOTP) y claves de acceso (passkeys). El brief (§12) menciona «Breeze/Sanctum»: esa línea
-queda desactualizada y hay que corregirla.
+(TOTP) y claves de acceso (passkeys). El brief (§12) decía «Breeze/Sanctum»; **esa línea se
+corrigió** el 2026-12-30 a «Fortify (incluido en el starter kit oficial de React)», con la
+aprobación del dueño del proyecto.
 
 **Laravel Sail admite PostgreSQL, pero se descarta igual.** Existe en la versión 13 y
 funciona en Windows vía WSL2.
