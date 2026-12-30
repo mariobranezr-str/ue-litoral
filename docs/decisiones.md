@@ -243,24 +243,53 @@ verificación de correo, limitación de intentos y, activados por defecto, doble
 (TOTP) y claves de acceso (passkeys). El brief (§12) menciona «Breeze/Sanctum»: esa línea
 queda desactualizada y hay que corregirla.
 
-**Laravel Sail no sirve para este proyecto.** Existe en la versión 13 y funciona en
-Windows vía WSL2, pero su `compose.yaml` trae MySQL por defecto y **PostgreSQL no aparece
-en su documentación**, y sirve la aplicación con `artisan serve` en vez de un servidor web
-de verdad. El despliegue previsto es VPS con Nginx (brief §12), así que el entorno local se
-escribe a mano con php-fpm + Nginx + PostgreSQL, que reproduce el de producción.
+**Laravel Sail admite PostgreSQL, pero se descarta igual.** Existe en la versión 13 y
+funciona en Windows vía WSL2.
 
-### Mover el proyecto al sistema de archivos de WSL
-Evaluar trasladar el repositorio a `~/proyectos/ue-litoral` dentro de WSL2, en lugar de
-dejarlo en `C:\Users\...\Desktop`.
+*Corrección del 2026-12-30:* una versión anterior de esta bitácora decía que Sail no
+soportaba PostgreSQL. **Era falso.** La página de documentación solo documenta MySQL,
+Redis, Mailpit y unos pocos servicios más, y no menciona ni `--with` ni `pgsql`; pero el
+código fuente del paquete sí. En
+`laravel/sail:1.x/src/Console/InstallCommand.php` la firma del comando incluye
+`{--with= : The services that should be included in the installation}`, y en el trait
+`Concerns/InteractsWithDockerComposeServices.php` la lista `$services` contiene `pgsql`
+junto a `mysql`, `mariadb`, `mongodb`, `redis`, `valkey`, `memcached`, `meilisearch`,
+`typesense`, `rustfs`, `mailpit`, `mailtrap-local`, `rabbitmq`, `selenium` y `soketi`.
+Hay un `stubs/pgsql.stub` y el instalador ajusta el entorno a `DB_CONNECTION=pgsql`,
+`DB_HOST=pgsql` y `DB_PORT=5432`. Lo que ocurre es que `$defaultServices` es
+`['mysql', 'redis', 'selenium', 'mailpit']`, y por eso la documentación solo habla de
+MySQL. **`php artisan sail:install --with=pgsql` es válido.**
 
-*Motivo:* Docker Desktop en Windows monta las rutas de Windows a través de un puente de red
-(9p/virtiofs). Para un proyecto PHP, que lee miles de archivos de `vendor/` en cada petición,
-eso hace la diferencia entre una respuesta en decenas de milisegundos y una en segundos. Los
-archivos que viven en el sistema de archivos de WSL se leen de forma nativa.
+*La razón real del descarte:* **Sail sirve la aplicación con `artisan serve`**, el
+servidor embebido de PHP, no con un servidor web de verdad. El despliegue previsto es VPS
+con Docker + Nginx + HTTPS (brief §12), y queremos que el entorno local sea igual al de
+producción. Con php-fpm + Nginx escritos a mano, las cabeceras, las reglas de reescritura,
+el límite de subida de archivos y el manejo de estáticos se prueban en local tal como
+correrán en el servidor. Con `artisan serve` esas diferencias aparecerían recién al
+desplegar.
 
-*A tener en cuenta:* el traslado cambia la ruta del proyecto en el editor, y los archivos
-dejan de verse desde el Explorador de Windows salvo por `\\wsl$\`. La decisión se toma y se
-registra en la Fase 4.
+### Mover el proyecto al sistema de archivos de WSL — APROBADO el 2026-12-30
+El proyecto se traslada a `~/proyectos/ue-litoral` dentro de Ubuntu (WSL2). Se hace por
+clon nuevo desde GitHub, no moviendo archivos, y la carpeta de Windows se conserva hasta
+verificar que el entorno levanta.
+
+*Motivo:* Docker Desktop monta las rutas de Windows en los contenedores a través de un
+puente de archivos. Para PHP eso pesa de forma particular, porque cada petición abre miles
+de archivos de `vendor/` y cada apertura cruza el puente; lo que en ext4 nativo tarda
+decenas de milisegundos puede tardar segundos. Afecta igual a `npm install` y al *file
+watcher* de Vite, que en rutas de Windows a veces no detecta los cambios.
+
+*Regla derivada:* no se edita el proyecto desde programas de Windows vía `\\wsl$\`, ni se
+trabaja en `/mnt/c/...` desde Linux. Cruzar en cualquiera de los dos sentidos reintroduce
+el mismo coste y puede dañar permisos.
+
+*A tener en cuenta:* la ruta cambia en el editor; los archivos dejan de verse desde el
+Explorador salvo por `\\wsl$`; y el disco virtual de la distro crece y no se encoge solo al
+borrar archivos.
+
+*Estado del entorno verificado el 2026-12-30:* WSL 3.0.5.0 con Ubuntu en versión 2,
+Docker 29.10.2 y Compose v5.8.1 ya integrados dentro de la distro, 955 GB libres en ext4.
+Dentro de Ubuntu hay `git` 2.53.0 pero **sin identidad configurada**, y **no hay `gh`**.
 
 ### Comandos sin `make`
 En Windows no hay `make` instalado. El `Makefile` se entrega igual (funciona desde WSL), pero
