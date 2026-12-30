@@ -16,13 +16,21 @@ material, tareas y evaluaciones) en una PWA con apoyo de IA.
 
 ## Stack
 
-Laravel (PHP 8.3) · Inertia.js · React + TypeScript · Tailwind CSS · Vite · PostgreSQL 16 · Docker
+Laravel 13 (PHP 8.4) · Inertia 3 · React 19 + TypeScript · Tailwind 4 · shadcn/ui · Vite · PostgreSQL 16 · Docker
+
+Autenticación con Fortify, **sin registro público**: las cuentas las crea la administración.
 
 ## Requisitos
 
 - **Docker Desktop** con el backend de WSL2 activado
 - **Git**
-- En Windows: WSL2 instalado (`wsl --install` desde PowerShell como administrador)
+- En Windows: WSL2 con una distribución Linux (`wsl --install` desde PowerShell como
+  administrador)
+
+El proyecto se trabaja **dentro del sistema de archivos de la distribución**
+(`~/proyectos/ue-litoral`), no en `C:\...`. Docker monta las rutas de Windows a través de
+un puente de archivos, y PHP —que abre miles de archivos de `vendor/` en cada petición—
+lo paga caro. No edites el proyecto desde programas de Windows vía `\\wsl$\`.
 
 No hace falta instalar PHP, Composer, Node ni PostgreSQL en el equipo: todo vive en los
 contenedores.
