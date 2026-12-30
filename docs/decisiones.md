@@ -215,6 +215,44 @@ tomada. Añadirlo después cuesta dos migraciones y una columna nullable.
 
 ---
 
+## 2026-12-30 · Sprint 0, Fase 4 — Decisiones del entorno
+
+### PHP 8.4 en el contenedor
+Laravel 13 admite de PHP 8.3 a 8.6. Se elige **8.4**: es hoy la versión con extensiones e
+imágenes oficiales más rodadas, y queda dentro del rango soportado por la 13 durante toda
+la vida del proyecto. La 8.5 tendría un año más de soporte, a cambio de ser más nueva para
+extensiones como `redis` o `imagick`.
+
+### Se conserva shadcn/ui y se sobreescriben los tokens
+El starter kit oficial de React trae shadcn/ui, que el brief no menciona. Se conserva.
+
+*Motivo:* shadcn/ui no es una biblioteca de estilos ajena, son componentes Tailwind que se
+copian al proyecto y se configuran con variables CSS. Los colores, radios y tipografías del
+brief (§11) se aplican sobreescribiendo esas variables en `resources/css/app.css`, y lo que
+se gana a cambio es accesibilidad y manejo de foco ya resueltos en diálogos, menús, tablas
+y formularios — justamente lo que exige el brief con las áreas táctiles de 44 px y el
+contraste mínimo.
+
+### Sin registro público: se desactiva en Fortify
+En el colegio **las cuentas las crea el administrador**; nadie se registra por su cuenta
+(brief §3: «No hay registro público»). Al instalar el starter kit hay que:
+
+1. Desactivar `Features::registration()` en `config/fortify.php`.
+2. Quitar la página de registro del frontend (`resources/js/pages/auth/register.tsx` o
+   equivalente) y cualquier componente que solo use ella.
+3. Quitar el enlace «Registrarse» del formulario de ingreso y de donde aparezca.
+4. Añadir una prueba que verifique que `POST /register` responde 404 y que la ruta no está
+   registrada, para que una actualización del starter kit no la reponga en silencio.
+
+*Motivo:* dejar la ruta viva pero sin enlace no es desactivarla. Son datos de menores
+(brief §13) y un endpoint de registro abierto permitiría crear cuentas sin pasar por
+secretaría.
+
+*A revisar al instalar:* el starter kit activa por defecto doble factor (TOTP) y passkeys.
+Ninguno de los dos estorba, pero hay que decidir si se dejan activos para estudiantes o
+solo para administración y docentes. Queda anotado para el Sprint 1, cuando se construya
+el ingreso.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
