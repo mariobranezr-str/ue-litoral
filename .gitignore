@@ -9,30 +9,24 @@
 .env.*.local
 auth.json
 
-# Compilados de Vite
+# Compilados de Vite y rutas tipadas que genera Wayfinder
 /public/build
 /public/hot
 /public/storage
+/public/fonts-manifest.dev.json
+/bootstrap/ssr
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
 
-# Laravel
+# Laravel. El contenido de storage/ y bootstrap/cache lo ignoran sus propios .gitignore,
+# que sí se versionan: sin ellos faltarían esas carpetas en un clon limpio.
 /storage/*.key
 /storage/pail
-/storage/framework/cache/*
-/storage/framework/sessions/*
-/storage/framework/testing/*
-/storage/framework/views/*
-/storage/logs/*
-!/storage/framework/cache/.gitignore
-!/storage/logs/.gitignore
-/bootstrap/cache/*
-!/bootstrap/cache/.gitignore
 .phpunit.result.cache
 .phpunit.cache
 .php-cs-fixer.cache
 /coverage
-
-# Docker (volúmenes locales)
-/docker/data
 
 # Editores y sistema operativo
 /.idea
