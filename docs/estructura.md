@@ -54,7 +54,8 @@ ue-litoral/
 ├─ docker/
 │  ├─ php/        Dockerfile, php.ini
 │  ├─ nginx/      default.conf
-│  └─ node/       Dockerfile
+│  ├─ node/       Dockerfile (Node y PHP, que Wayfinder necesita)
+│  └─ postgres/   script que crea la base de pruebas
 │
 ├─ docs/
 │  ├─ estructura.md            este documento
@@ -111,8 +112,8 @@ ue-litoral/
 │  │  │  ├─ Landing/           según design/landing/index.html
 │  │  │  ├─ Auth/              Login, ChangePassword
 │  │  │  ├─ Admin/  Teacher/  Student/  Payments/
-│  │  ├─ Layouts/              PublicLayout, DashboardLayout
-│  │  ├─ Components/
+│  │  ├─ layouts/              PublicLayout, DashboardLayout
+│  │  ├─ components/
 │  │  │  ├─ ui/                Button, Card, Badge, Table, StatTile…
 │  │  │  └─ brand/             escudo SVG y marca del colegio
 │  │  ├─ lib/

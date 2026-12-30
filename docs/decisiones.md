@@ -253,6 +253,45 @@ Ninguno de los dos estorba, pero hay que decidir si se dejan activos para estudi
 solo para administración y docentes. Queda anotado para el Sprint 1, cuando se construya
 el ingreso.
 
+### Pruebas sobre PostgreSQL, en una base aparte
+El kit prueba con SQLite en memoria. Se cambia a la base `ue_litoral_test`, que se crea sola
+al inicializar el volumen.
+
+*Motivo:* el modelo usa `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15 o superior). Va en base
+aparte porque las pruebas borran las tablas. Por lo mismo, `.env` no se inyecta con
+`env_file`: esas variables ganarían a las de `phpunit.xml` y se borraría la de desarrollo.
+
+### Orden alfabético en español
+La base se crea con el proveedor ICU y la configuración `es-BO`, para que las listas pongan
+Álvarez junto a Aguilar y la ñ después de la n. Se fija al crear la base: **producción debe
+crearse igual**.
+
+### PHP también en el contenedor de Node
+El kit usa Wayfinder, que ejecuta `php artisan` desde Vite para generar las rutas tipadas.
+
+### `localhost:8080` en vez de `litoral.test` — reemplaza lo dicho en la Fase 1
+`APP_URL` pasa a `http://localhost:8080`, que ya era la dirección del README.
+
+*Motivo:* no obliga a editar el archivo `hosts` ni a ocupar el puerto 80, y las passkeys
+solo funcionan con HTTPS o en `localhost`.
+
+### Ajustes al starter kit
+- Registro retirado con `install:features`, más `RegistrationDisabledTest`.
+- Se quitan `laravel/sail` (descartado) y `laravel/chisel` (solo servía al instalar).
+- `vite-plus` sube a 1.12.0 con su Vite correspondiente, por un aviso de seguridad alto.
+- `resources/js/pages` pasa a `Pages`, como fija `CLAUDE.md`. Las demás carpetas de
+  `resources/js` conservan la minúscula del kit, de la que depende shadcn/ui.
+- El seeder del kit creaba un usuario con contraseña conocida; se quita.
+- `design/` y los `.md` quedan fuera del formateador (`npm run check:fix`).
+- No se incorpora el flujo de GitHub Actions del kit: usa SQLite y PHP 8.3.
+
+### A resolver en el Sprint 1
+- El perfil del kit deja que **cada usuario borre su propia cuenta**. El brief (§5 y §6) pide
+  una solicitud que aprueba la administración.
+- El ingreso del kit es por correo; el modelo lo define por `username`.
+- Los textos del kit están en inglés y falta `lang/es`.
+- El doble factor y las passkeys siguen activos, a la espera de decidir para qué roles.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

@@ -45,15 +45,17 @@ docker compose up -d --build
 docker compose exec app composer install
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate --seed
-docker compose exec node npm install
+docker compose exec node npm ci
 docker compose exec node npm run dev
 ```
 
 La aplicación queda en <http://localhost:8080> y el correo de prueba (Mailpit) en
 <http://localhost:8025>.
 
-El seeder crea la cuenta del **superadmin** con el correo y la contraseña de `.env`. En el
-primer ingreso el sistema obliga a cambiar esa contraseña.
+Desde el Sprint 1, el seeder creará la cuenta del **superadmin** con el correo y la contraseña
+de `.env`, y el primer ingreso obligará a cambiarla. Hoy la base arranca sin usuarios.
+
+Cómo comprobar que todo funciona y qué hacer si algo falla: `docs/entorno-local.md`.
 
 ## Comandos de uso diario
 
