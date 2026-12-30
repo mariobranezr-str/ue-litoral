@@ -1,0 +1,92 @@
+# Plataforma U.E. Litoral
+
+Sistema web para la **U.E. Litoral**, unidad educativa privada de primaria y secundaria.
+Une la parte académica (cursos, materias, horarios, notas y pensiones) con un LMS (clases,
+material, tareas y evaluaciones) en una PWA con apoyo de IA.
+
+> Colegio ficticio, usado como piloto y para portafolio.
+> Los pagos son **solo interfaz**: no hay cobros reales en esta versión.
+
+- **Qué hace y para quién:** `BRIEF.md` — fuente de verdad del proyecto
+- **Cómo está organizado:** `docs/estructura.md`
+- **Modelo de datos:** `docs/modelo-datos.md`
+- **Decisiones tomadas:** `docs/decisiones.md`
+- **Reglas de trabajo:** `CLAUDE.md`
+- **Diseños aprobados:** `design/` — abre `design/landing/index.html` en el navegador
+
+## Stack
+
+Laravel (PHP 8.3) · Inertia.js · React + TypeScript · Tailwind CSS · Vite · PostgreSQL 16 · Docker
+
+## Requisitos
+
+- **Docker Desktop** con el backend de WSL2 activado
+- **Git**
+- En Windows: WSL2 instalado (`wsl --install` desde PowerShell como administrador)
+
+No hace falta instalar PHP, Composer, Node ni PostgreSQL en el equipo: todo vive en los
+contenedores.
+
+## Puesta en marcha
+
+```bash
+git clone <url-del-repositorio> ue-litoral
+cd ue-litoral
+cp .env.example .env          # completa DB_PASSWORD y SUPERADMIN_PASSWORD
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+docker compose exec node npm install
+docker compose exec node npm run dev
+```
+
+La aplicación queda en <http://localhost:8080> y el correo de prueba (Mailpit) en
+<http://localhost:8025>.
+
+El seeder crea la cuenta del **superadmin** con el correo y la contraseña de `.env`. En el
+primer ingreso el sistema obliga a cambiar esa contraseña.
+
+## Comandos de uso diario
+
+Hay un `Makefile` con atajos. Funciona desde WSL o Linux; en Windows, PowerShell no trae
+`make`, así que aquí va el equivalente directo de cada atajo:
+
+| Atajo | Equivalente en `docker compose` | Qué hace |
+|---|---|---|
+| `make up` | `docker compose up -d` | Levanta los contenedores |
+| `make down` | `docker compose down` | Los detiene |
+| `make build` | `docker compose up -d --build` | Reconstruye las imágenes |
+| `make logs` | `docker compose logs -f` | Sigue los registros |
+| `make shell` | `docker compose exec app bash` | Entra al contenedor de PHP |
+| `make psql` | `docker compose exec postgres psql -U litoral -d ue_litoral` | Abre la consola de PostgreSQL |
+| `make migrate` | `docker compose exec app php artisan migrate` | Aplica las migraciones |
+| `make fresh` | `docker compose exec app php artisan migrate:fresh --seed` | Recrea la base y la siembra |
+| `make seed` | `docker compose exec app php artisan db:seed` | Siembra datos de ejemplo |
+| `make test` | `docker compose exec app php artisan test` | Corre las pruebas |
+| `make dev` | `docker compose exec node npm run dev` | Vite en modo desarrollo |
+| `make assets` | `docker compose exec node npm run build` | Compila para producción |
+
+En PowerShell los comandos se escriben igual, sin el `make`.
+
+## Flujo de trabajo
+
+- Rama `main` protegida. Una rama por función: `feature/<sprint>-<tema>`.
+- **Nadie mergea a `main` salvo el dueño del proyecto**, tras revisar el pull request.
+- Commits pequeños y descriptivos.
+- Los secretos van solo en `.env`, que nunca se sube. Toda clave nueva se documenta en
+  `.env.example`.
+
+Las reglas completas están en `CLAUDE.md`.
+
+## Avance
+
+| Sprint | Estado |
+|---|---|
+| Sprint 0 — brief, estructura, modelo de datos, entorno Docker | en curso |
+| Sprint 1 — landing, ingreso y roles, administración | pendiente |
+| Siguientes — docente, estudiante, pagos, IA, PWA y despliegue | pendiente |
+
+---
+
+Imágenes generadas con IA. No se usan fotografías de estudiantes reales.
