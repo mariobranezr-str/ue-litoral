@@ -433,8 +433,9 @@ erDiagram
     SUBMISSIONS {
         bigint id PK
         bigint assignment_id FK
-        bigint student_id FK
-        bigint student_group_id FK "nullable"
+        bigint student_id FK "nullable: individual"
+        bigint student_group_id FK "nullable: grupal"
+        bigint submitted_by_student_id FK "quién subió"
         timestamp submitted_at "nullable"
         string status "pending submitted late graded"
         text comment "nullable"
@@ -472,8 +473,30 @@ resuelve con una relación polimórfica:
 | `assignee_type = student` | Solo para esos estudiantes |
 | `assignee_type = group` | Para los integrantes de esos grupos |
 
-Con `is_group = true`, la entrega es una sola por grupo y la nota se replica a sus
-integrantes; `submissions.student_group_id` deja constancia de cuál fue.
+### Entregas en grupo: una entrega, una nota por integrante
+
+Con `is_group = true` la entrega es **una sola fila** de `submissions`, con
+`student_group_id` apuntando al grupo y `student_id` nulo. La calificación produce **una
+fila de `grades` por integrante**, todas apuntando a esa misma entrega.
+
+Eso obliga a cambiar la restricción de `grades`: el único deja de ser `(submission_id)` y
+pasa a ser **`(submission_id, student_id)`**.
+
+La alternativa era crear una fila de `submissions` por integrante, todas con el mismo
+`student_group_id`. Se descarta por tres razones:
+
+1. **Los archivos se duplicarían.** `submission_files` cuelga de la entrega; con cuatro
+   integrantes habría cuatro juegos de filas apuntando al mismo archivo, o habría que
+   decidir arbitrariamente que los archivos son los del integrante que subió. Un trabajo
+   grupal es un solo documento.
+2. **El estado de la entrega sería ambiguo.** Cuatro filas podrían quedar con `status`
+   distinto para un mismo trabajo, y no hay respuesta correcta a «¿este grupo entregó?».
+3. **La nota diferenciada igual se puede dar.** Una fila de `grades` por integrante
+   permite al docente bajarle la nota a quien no participó, que es el caso real que
+   motiva el reclamo en cualquier trabajo grupal, sin fingir que hubo cuatro entregas.
+
+`submitted_by_student_id` deja constancia de qué integrante subió el archivo, que es un
+dato distinto de a quién se le califica.
 
 ### Archivos subidos
 
@@ -486,10 +509,15 @@ para validar la subida (brief §13) y para mostrar «5 archivos» en el panel de
 
 | Tabla | Único sobre |
 |---|---|
-| `submissions` | `(assignment_id, student_id)` |
+| `submissions` | `(assignment_id, student_id)` para entregas individuales e `(assignment_id, student_group_id)` para grupales. Son dos índices únicos **parciales** (`WHERE ... IS NOT NULL`), porque cada fila usa una columna u otra |
 | `student_group_members` | `(student_group_id, student_id)` |
 | `assignment_assignees` | `(assignment_id, assignee_type, assignee_id)` |
-| `topics` | `(course_subject_id, position)` |
+
+`submissions` lleva además una restricción `check`: exactamente una de `student_id` y
+`student_group_id` es no nula. `topics` **no** lleva único sobre `(course_subject_id,
+position)`: reordenar los temas obligaría a liberar posiciones en pasos intermedios y
+cualquier reordenamiento rompería la restricción a mitad de camino. El orden se mantiene
+con `position` a secas, y si dos temas empatan se desempata por `id`.
 
 ---
 
