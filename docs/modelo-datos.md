@@ -554,6 +554,7 @@ erDiagram
     ATTENDANCE_SESSIONS {
         bigint id PK
         bigint course_subject_id FK
+        bigint schedule_slot_id FK "nullable: clase fuera de horario"
         date session_date
         bigint taken_by FK "docente"
         timestamp taken_at
@@ -574,6 +575,7 @@ erDiagram
     STUDENTS ||--o{ TERM_RESULTS : "cierra con"
     COURSE_SUBJECTS ||--o{ TERM_RESULTS : "resume en"
     COURSE_SUBJECTS ||--o{ ATTENDANCE_SESSIONS : "pasa lista"
+    SCHEDULE_SLOTS ||--o{ ATTENDANCE_SESSIONS : "corresponde a"
     ATTENDANCE_SESSIONS ||--o{ ATTENDANCE_RECORDS : "agrupa"
     STUDENTS ||--o{ ATTENDANCE_RECORDS : "registra"
 ```
@@ -622,10 +624,17 @@ presentó licencia médica.
 
 | Tabla | Único sobre |
 |---|---|
-| `attendance_sessions` | `(course_subject_id, session_date)` |
+| `attendance_sessions` | `(course_subject_id, session_date, schedule_slot_id)` |
 | `attendance_records` | `(attendance_session_id, student_id)` |
 | `term_results` | `(student_id, course_subject_id, term_id)` |
-| `grades` | `(submission_id)` cuando no es nulo — una entrega, una nota |
+| `grades` | `(submission_id, student_id)` cuando `submission_id` no es nulo — una nota por integrante y entrega |
+
+El único de `attendance_sessions` incluye `schedule_slot_id` porque una misma materia
+puede tener **dos bloques el mismo día** (el horario del diseño muestra materias
+repetidas en la semana), y cada bloque se pasa por separado. La columna es nullable, para
+la clase de recuperación que no corresponde a ningún bloque del horario; como en
+PostgreSQL dos `NULL` se consideran distintos y el índice no bloquearía nada, se declara
+con **`UNIQUE NULLS NOT DISTINCT`**, disponible desde PostgreSQL 15.
 
 ---
 
@@ -659,7 +668,7 @@ erDiagram
         decimal amount "lo que se debe"
         decimal paid_amount "suma de lo aplicado"
         date due_on
-        string status "pending partially_paid paid overdue cancelled"
+        string status "pending partially_paid paid cancelled"
         bigint created_by FK
     }
     PAYMENTS {
@@ -719,9 +728,15 @@ entonces deja de funcionar:
   misma transacción que la asignación.
 - La suma de las asignaciones de un pago nunca excede `payments.amount`; la de un cobro
   nunca excede `charges.amount`.
-- `charges.status` se deriva: `paid_amount = 0` → `pending`; `0 < paid_amount < amount` →
-  `partially_paid`; `paid_amount >= amount` → `paid`. `overdue` es `pending` o
-  `partially_paid` con `due_on` ya pasado — es lo que pinta de ámbar el estado de cuenta.
+- `charges.status` se deriva del dinero aplicado: `paid_amount = 0` → `pending`;
+  `0 < paid_amount < amount` → `partially_paid`; `paid_amount >= amount` → `paid`.
+  `cancelled` es el único que se fija a mano.
+- **`overdue` no se guarda.** Vencido no es un estado del cobro, es una lectura del
+  calendario: `due_on < CURRENT_DATE` y `status IN (pending, partially_paid)`. Guardarlo
+  obligaría a una tarea programada que recorriera la tabla cada medianoche para cambiar
+  filas que nadie tocó, y entre la medianoche y esa tarea la base mentiría. Se calcula al
+  consultar, con un `scope` del modelo (`Charge::overdue()`). «Por vencer» —el estado gris
+  del estado de cuenta— es la misma lectura con la comparación al revés.
 - Un cobro con pagos aplicados no se borra: se cancela (`cancelled`).
 - Único sobre `(student_id, fee_concept_id)` en `charges`: un concepto se cobra una sola
   vez por estudiante.
@@ -950,7 +965,7 @@ enums de PHP en `app/Enums`. Es más fácil de migrar que un tipo enumerado nati
 | `SubmissionStatus` | `pending`, `submitted`, `late`, `graded` | `submissions.status` |
 | `AttendanceStatus` | `present`, `absent`, `late`, `excused` | `attendance_records.status` |
 | `FeeKind` | `enrollment`, `tuition`, `other` | `fee_concepts.kind` |
-| `ChargeStatus` | `pending`, `partially_paid`, `paid`, `overdue`, `cancelled` | `charges.status` |
+| `ChargeStatus` | `pending`, `partially_paid`, `paid`, `cancelled` | `charges.status` |
 | `PaymentMethod` | `qr_demo`, `cash_office`, `transfer` | `payments.method` |
 | `RiskLevel` | `high`, `medium`, `low` | `risk_alerts.level` |
 | `ReportStatus` | `queued`, `completed`, `failed` | `risk_reports.status` |
