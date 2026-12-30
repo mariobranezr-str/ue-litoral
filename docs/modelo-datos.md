@@ -298,3 +298,303 @@ materias y cursos» del brief (§5).
 
 `credentials_delivered_at` es la columna «Credenciales: Entregadas / Por entregar» de la
 tabla de inscripciones recientes del panel de administración.
+
+---
+
+## 5. Escala de notas configurable
+
+El brief no fija una escala de calificación, y distintos colegios usan distintas. Aquí es
+un dato configurable, no una constante en el código.
+
+```mermaid
+erDiagram
+    GRADING_SCALES {
+        bigint id PK
+        string name UK "Escala 0-100"
+        decimal min_score "0.00"
+        decimal max_score "100.00"
+        decimal passing_score "51.00"
+        smallint decimals "0 1 o 2"
+        string rounding "half_up o down"
+        boolean is_default
+    }
+    GRADING_SCALE_BANDS {
+        bigint id PK
+        bigint grading_scale_id FK
+        string label "Óptimo Satisfactorio"
+        decimal min_score
+        decimal max_score
+        string color "para insignias"
+        smallint position
+    }
+    SCHOOL_YEARS {
+        bigint id PK
+        bigint grading_scale_id FK "escala del año"
+    }
+    COURSE_SUBJECTS {
+        bigint id PK
+        bigint grading_scale_id FK "nullable: anula la del año"
+    }
+    GRADING_SCALES ||--o{ GRADING_SCALE_BANDS : "se divide en"
+    GRADING_SCALES ||--o{ SCHOOL_YEARS : "rige"
+    GRADING_SCALES ||--o{ COURSE_SUBJECTS : "anula en"
+```
+
+### Cómo se resuelve la escala de una nota
+
+Se busca en este orden y gana la primera que exista:
+
+1. `course_subjects.grading_scale_id` — la materia tiene su propia escala
+2. `school_years.grading_scale_id` — la escala de la gestión
+3. `grading_scales.is_default` — la escala por defecto de la instalación
+
+### Qué significa cada campo
+
+- **`min_score` / `max_score`** definen el rango. Cambiar la escala de 0–100 a 1–7 no
+  obliga a tocar ni una línea de código.
+- **`passing_score`** es el umbral de aprobación. Lo usan los boletines, el color de la
+  nota en la interfaz y el reporte de riesgo de la IA.
+- **`decimals` y `rounding`** gobiernan cómo se presenta y cómo se redondea el promedio
+  del trimestre. Se guardan aquí para que el cálculo sea reproducible: una nota ya
+  publicada no cambia porque alguien edite la configuración después.
+- **`grading_scale_bands`** cubre las escalas cualitativas. Un colegio que califica con
+  «Óptimo / Satisfactorio / En desarrollo» crea tres bandas sobre el mismo rango
+  numérico, y la interfaz muestra la etiqueta en lugar del número.
+
+### La nota cruda se guarda aparte de la escala
+
+`grades` guarda `score` **y** `max_score` de la actividad: un examen sobre 20 puntos se
+registra como `score = 17, max_score = 20`, no convertido. La escala interviene al
+calcular el resultado del trimestre y al decidir si aprueba. Así, un cambio de escala no
+reescribe el histórico de calificaciones.
+
+La escala de la gestión 2027 que se siembra es **0 a 100, aprobación en 51, sin
+decimales**, que es la que coincide con las notas de los diseños (82, 86, 90).
+
+---
+
+## 6. Aula virtual: temas, tareas y entregas
+
+Cubre el panel del docente (brief §6) y las entregas del estudiante (§7).
+
+```mermaid
+erDiagram
+    TOPICS {
+        bigint id PK
+        bigint course_subject_id FK
+        string title "Unidad 1 · Funciones"
+        text description "nullable"
+        smallint position
+        boolean is_published
+    }
+    MATERIALS {
+        bigint id PK
+        bigint topic_id FK
+        string title
+        string type "file link video"
+        string file_path "nullable"
+        string original_name "nullable"
+        string mime_type "nullable"
+        integer size_kb "nullable"
+        string url "nullable"
+        bigint uploaded_by FK
+    }
+    ASSIGNMENTS {
+        bigint id PK
+        bigint course_subject_id FK
+        bigint topic_id FK "nullable"
+        bigint term_id FK
+        string title
+        text instructions
+        string type "homework exam project"
+        decimal max_score
+        timestamp available_from "nullable"
+        timestamp due_at
+        boolean is_group "entrega por grupo"
+        timestamp published_at "nullable"
+        bigint created_by FK
+    }
+    ASSIGNMENT_ASSIGNEES {
+        bigint id PK
+        bigint assignment_id FK
+        string assignee_type "student o group"
+        bigint assignee_id
+    }
+    STUDENT_GROUPS {
+        bigint id PK
+        bigint course_subject_id FK
+        string name "Grupo 1"
+    }
+    STUDENT_GROUP_MEMBERS {
+        bigint id PK
+        bigint student_group_id FK
+        bigint student_id FK
+    }
+    SUBMISSIONS {
+        bigint id PK
+        bigint assignment_id FK
+        bigint student_id FK
+        bigint student_group_id FK "nullable"
+        timestamp submitted_at "nullable"
+        string status "pending submitted late graded"
+        text comment "nullable"
+    }
+    SUBMISSION_FILES {
+        bigint id PK
+        bigint submission_id FK
+        string file_path
+        string original_name
+        string mime_type
+        integer size_kb
+    }
+    COURSE_SUBJECTS ||--o{ TOPICS : "organiza"
+    TOPICS ||--o{ MATERIALS : "contiene"
+    COURSE_SUBJECTS ||--o{ ASSIGNMENTS : "propone"
+    TOPICS ||--o{ ASSIGNMENTS : "pertenece a"
+    ASSIGNMENTS ||--o{ ASSIGNMENT_ASSIGNEES : "dirigida a"
+    COURSE_SUBJECTS ||--o{ STUDENT_GROUPS : "organiza en"
+    STUDENT_GROUPS ||--o{ STUDENT_GROUP_MEMBERS : "integra"
+    STUDENTS ||--o{ STUDENT_GROUP_MEMBERS : "pertenece a"
+    ASSIGNMENTS ||--o{ SUBMISSIONS : "recibe"
+    STUDENTS ||--o{ SUBMISSIONS : "entrega"
+    STUDENT_GROUPS ||--o{ SUBMISSIONS : "entrega como"
+    SUBMISSIONS ||--o{ SUBMISSION_FILES : "adjunta"
+```
+
+### A quién va dirigida una tarea
+
+El brief pide asignar tareas «a estudiantes o grupos» (§6). `assignment_assignees` lo
+resuelve con una relación polimórfica:
+
+| Filas en `assignment_assignees` | Significado |
+|---|---|
+| Ninguna | La tarea es para **todo el curso** — el caso habitual |
+| `assignee_type = student` | Solo para esos estudiantes |
+| `assignee_type = group` | Para los integrantes de esos grupos |
+
+Con `is_group = true`, la entrega es una sola por grupo y la nota se replica a sus
+integrantes; `submissions.student_group_id` deja constancia de cuál fue.
+
+### Archivos subidos
+
+Ni `materials` ni `submission_files` guardan el archivo en la base: guardan la ruta en el
+disco configurado (`FILESYSTEM_DISK`) más el tipo y el tamaño, que es lo que hace falta
+para validar la subida (brief §13) y para mostrar «5 archivos» en el panel del docente.
+`UPLOAD_MAX_SIZE_KB` fija el límite.
+
+### Índices únicos compuestos
+
+| Tabla | Único sobre |
+|---|---|
+| `submissions` | `(assignment_id, student_id)` |
+| `student_group_members` | `(student_group_id, student_id)` |
+| `assignment_assignees` | `(assignment_id, assignee_type, assignee_id)` |
+| `topics` | `(course_subject_id, position)` |
+
+---
+
+## 7. Calificaciones y asistencia
+
+```mermaid
+erDiagram
+    GRADES {
+        bigint id PK
+        bigint course_subject_id FK
+        bigint student_id FK
+        bigint term_id FK
+        bigint assignment_id FK "nullable"
+        bigint submission_id FK "nullable"
+        string activity_label "Examen parcial"
+        decimal score
+        decimal max_score "máximo de la actividad"
+        decimal weight "peso en el trimestre"
+        date graded_on
+        text comment "nullable"
+        bigint graded_by FK
+    }
+    TERM_RESULTS {
+        bigint id PK
+        bigint student_id FK
+        bigint course_subject_id FK
+        bigint term_id FK
+        decimal final_score "calculado"
+        boolean is_passing
+        decimal progress_percent "avance del trimestre"
+        timestamp computed_at
+        timestamp published_at "nullable"
+    }
+    ATTENDANCE_SESSIONS {
+        bigint id PK
+        bigint course_subject_id FK
+        date session_date
+        bigint taken_by FK "docente"
+        timestamp taken_at
+        text notes "nullable"
+    }
+    ATTENDANCE_RECORDS {
+        bigint id PK
+        bigint attendance_session_id FK
+        bigint student_id FK
+        string status "present absent late excused"
+        string note "nullable"
+    }
+    COURSE_SUBJECTS ||--o{ GRADES : "califica"
+    STUDENTS ||--o{ GRADES : "obtiene"
+    TERMS ||--o{ GRADES : "corresponde a"
+    ASSIGNMENTS ||--o{ GRADES : "origina"
+    SUBMISSIONS ||--o| GRADES : "se califica en"
+    STUDENTS ||--o{ TERM_RESULTS : "cierra con"
+    COURSE_SUBJECTS ||--o{ TERM_RESULTS : "resume en"
+    COURSE_SUBJECTS ||--o{ ATTENDANCE_SESSIONS : "pasa lista"
+    ATTENDANCE_SESSIONS ||--o{ ATTENDANCE_RECORDS : "agrupa"
+    STUDENTS ||--o{ ATTENDANCE_RECORDS : "registra"
+```
+
+### Una sola tabla de notas
+
+`grades` cubre los dos caminos del brief sin duplicar columnas de puntaje:
+
+- **Calificar una entrega** (§6): la fila lleva `assignment_id` y `submission_id`, y el
+  comentario del docente va en `comment`. La entrega pasa a `status = graded`.
+- **Subir notas sueltas** (§6): un examen oral o presencial se registra con
+  `assignment_id` nulo y su propio `activity_label`. Es la tabla «Calificaciones
+  recientes» del panel del estudiante: materia, actividad, fecha y nota.
+
+El puntaje vive solo aquí. `submissions` guarda el estado de la entrega, no la nota, para
+que no existan dos cifras que puedan contradecirse.
+
+### Por qué existe `term_results`
+
+Es una tabla de resultados calculados, no una duplicación. La justifican tres cosas:
+
+1. El **cierre de notas** del trimestre (el diseño del docente lo muestra como evento del
+   calendario). Al cerrar, el resultado queda congelado con la escala vigente en ese
+   momento: `is_closed` en `terms` impide recalcularlo después.
+2. El **rendimiento**. El panel del estudiante muestra promedio y avance por materia, y
+   el del docente la media del curso; recalcularlo desde `grades` en cada carga sería
+   caro sobre 642 estudiantes.
+3. El **reporte de IA** compara el resultado de un trimestre contra el anterior. Con
+   `term_results` esa comparación es una consulta directa.
+
+`progress_percent` es el «Avance del trimestre: 70%» de las tarjetas de materias.
+
+### Asistencia
+
+La asistencia se toma por **sesión de clase**, no por día: un estudiante puede estar
+presente en Matemáticas y ausente en Física el mismo día. `attendance_sessions` es la
+lista pasada por el docente en una fecha; `attendance_records` tiene una fila por
+estudiante.
+
+El diseño del docente solo ofrece «Presente» y «Falta», pero la enumeración incluye
+`late` y `excused` porque la secretaría necesita distinguir una falta justificada de una
+injustificada, y el reporte de riesgo de la IA no debe contar como abandono a quien
+presentó licencia médica.
+
+### Índices únicos compuestos
+
+| Tabla | Único sobre |
+|---|---|
+| `attendance_sessions` | `(course_subject_id, session_date)` |
+| `attendance_records` | `(attendance_session_id, student_id)` |
+| `term_results` | `(student_id, course_subject_id, term_id)` |
+| `grades` | `(submission_id)` cuando no es nulo — una entrega, una nota |
