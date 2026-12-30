@@ -1,0 +1,82 @@
+# Entorno de desarrollo local. Los puertos se publican solo en 127.0.0.1.
+name: ue-litoral
+
+services:
+    app:
+        build:
+            context: ./docker/php
+            args:
+                HOST_UID: ${HOST_UID:-1000}
+                HOST_GID: ${HOST_GID:-1000}
+        restart: unless-stopped
+        # .env lo lee Laravel desde el volumen. No se inyecta con env_file: esas variables
+        # ganarían a las de phpunit.xml y las pruebas borrarían la base de desarrollo.
+        volumes:
+            - .:/var/www/html
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    nginx:
+        image: nginx:1.30-alpine
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${APP_PORT:-8080}:80'
+        # Solo lo público: ni .env ni el código quedan al alcance del servidor web.
+        volumes:
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+            - ./public:/var/www/html/public:ro
+            - ./storage/app/public:/var/www/html/storage/app/public:ro
+        depends_on:
+            - app
+
+    postgres:
+        image: postgres:16-trixie
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${DB_DATABASE:-ue_litoral}
+            POSTGRES_USER: ${DB_USERNAME:-litoral}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?completa DB_PASSWORD en .env}
+            # Orden alfabético en español: ñ después de n, tildes sin alterar el orden.
+            POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale=C.UTF-8 --locale-provider=icu --icu-locale=es-BO'
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+            - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            # Por TCP: durante la inicialización PostgreSQL solo atiende por socket.
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB',
+                ]
+            interval: 5s
+            timeout: 3s
+            retries: 20
+
+    node:
+        build:
+            context: ./docker/node
+            args:
+                HOST_UID: ${HOST_UID:-1000}
+                HOST_GID: ${HOST_GID:-1000}
+        restart: unless-stopped
+        init: true
+        # Queda a la espera; Vite se arranca con `docker compose exec node npm run dev`.
+        command: sleep infinity
+        ports:
+            - '127.0.0.1:5173:5173'
+        volumes:
+            - .:/var/www/html
+        # Wayfinder arranca Laravel, que puede consultar la base.
+        depends_on:
+            postgres:
+                condition: service_healthy
+
+    mailpit:
+        image: axllent/mailpit:v1.35
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+
+volumes:
+    postgres_data:
