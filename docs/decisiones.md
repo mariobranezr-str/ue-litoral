@@ -70,6 +70,151 @@ exige un directorio casi vacío y los `.gitkeep` chocarían con él. En la Fase 
 
 ---
 
+## 2026-12-29 · Sprint 0, Fase 3 — Modelo de datos
+
+### Escala de notas configurable
+El brief no fija escala de calificación. Se modela como dato, no como constante:
+`grading_scales` (rango, nota de aprobación, decimales, redondeo) con
+`grading_scale_bands` para escalas cualitativas. Se resuelve en cascada: la materia anula
+al año, y el año anula a la escala por defecto de la instalación.
+
+*Motivo:* el brief dice que el sistema se personaliza a pedido y se instala una vez por
+colegio (§1). Cambiar de 0–100 a 1–7 no debería tocar código.
+
+*Consecuencia:* `grades` guarda la nota cruda (`score` y `max_score` de la actividad), sin
+convertir. Un cambio de escala no reescribe el histórico.
+
+Para la gestión 2027 se siembra **0 a 100, aprobación en 51, sin decimales**, que es la
+escala de las notas que aparecen en los diseños.
+
+### Los cobros van separados de los pagos
+Tres tablas en vez de una: `charges` (lo que se debe), `payments` (lo que entró) y
+`payment_allocations` (qué parte de qué pago salda qué cobro), más `fee_concepts` como
+plan de cobros de la gestión.
+
+*Motivo:* una sola tabla no resuelve el pago que cubre dos meses, el pago parcial, ni la
+deuda impaga — que sin tabla de cobros no existiría en la base, y es justamente lo que el
+panel de administración necesita para el «78% cobrado». También deja lista la conciliación
+cuando llegue la pasarela real: el webhook crea el pago y la aplicación es un paso
+posterior y auditable.
+
+### Mínimo de datos personales
+De los estudiantes se guarda nombre, código interno, fecha de nacimiento (nullable) y un
+solo contacto familiar (nombre y teléfono). `users.email` es **nullable**: el ingreso es
+por `username`, porque los estudiantes pueden no tener correo.
+
+**Fuera del modelo a propósito:** dirección, carnet o documento de identidad, fotografía,
+lugar de nacimiento, datos médicos, datos de hermanos, ocupación o ingresos de la familia,
+y cualquier dato biométrico.
+
+*Motivo:* brief §13. Son datos de menores y cada campo tiene que justificar su existencia;
+lo que no se guarda no se puede filtrar.
+
+*Confirmado el 2026-12-29:* `birth_date` y el contacto del tutor **se mantienen**. Son los
+dos campos personales más discutibles y quedan porque el expediente académico necesita la
+fecha y secretaría necesita avisar sobre pensiones vencidas.
+
+### Una sola tabla de notas
+`grades` cubre tanto la calificación de una entrega (con `assignment_id` y
+`submission_id`) como la nota suelta de un examen presencial (sin ellos). `submissions`
+guarda el estado de la entrega, nunca el puntaje.
+
+*Motivo:* evitar dos cifras que puedan contradecirse.
+
+### `term_results` como tabla calculada
+Guarda el resultado del trimestre por estudiante y materia, aunque se derive de `grades`.
+
+*Motivo:* el cierre de notas tiene que congelar el resultado con la escala vigente en ese
+momento; el panel muestra promedios sobre 642 estudiantes en cada carga; y el reporte de
+IA compara un trimestre contra el anterior.
+
+### Asistencia por sesión de clase, no por día
+Un estudiante puede estar presente en Matemáticas y ausente en Física el mismo día. La
+enumeración incluye `late` y `excused` además de los dos botones del diseño, para que el
+reporte de riesgo no cuente como abandono a quien presentó licencia.
+
+### La identidad del denunciante es cuestión de política, no de columna
+`abuse_reports.reporter_id` nunca es nulo; que solo el superadmin pueda verlo se aplica en
+`AbuseReportPolicy`.
+
+*Motivo:* una columna «anónimo» obligaría a decidir en el momento de guardar; la política
+permite cambiar quién puede ver qué sin migrar datos.
+
+### Contenido de la landing en traducciones, no en tablas
+Historia, misión, visión, niveles y vida estudiantil viven en `lang/es` y
+`school_profile`. Solo las noticias tienen tabla.
+
+*Motivo:* es contenido que cambia una vez al año; un gestor completo sería trabajo sin
+beneficio para el MVP. Las cifras de la franja parallax sí se calculan de la base.
+
+---
+
+## 2026-12-29 · Sprint 0, Fase 3 — Correcciones al modelo tras revisión
+
+Seis observaciones del dueño del proyecto sobre la primera versión del modelo.
+
+### Entregas en grupo: una entrega, una nota por integrante
+La primera versión decía que «la nota se replica a los integrantes», lo cual era
+incompatible con el único sobre `grades.submission_id`. Se resuelve **ajustando la
+restricción**: una sola fila de `submissions` por grupo y el único de `grades` pasa de
+`(submission_id)` a `(submission_id, student_id)`.
+
+*Descartado:* una fila de `submissions` por integrante. Duplicaría `submission_files`
+sobre el mismo archivo, dejaría el estado de la entrega ambiguo entre cuatro filas, y no
+aporta nada: la nota diferenciada por integrante ya sale de tener una fila de `grades` por
+cada uno.
+
+Se agrega `submissions.submitted_by_student_id` (qué integrante subió el archivo, distinto
+de a quién se califica) y una restricción `check`: exactamente una de `student_id` y
+`student_group_id` es no nula. Los únicos de `submissions` pasan a ser dos índices
+parciales.
+
+### Asistencia por bloque de horario
+`attendance_sessions` gana `schedule_slot_id` y su único pasa a
+`(course_subject_id, session_date, schedule_slot_id)`.
+
+*Motivo:* una misma materia puede tener dos bloques el mismo día, y cada uno se pasa por
+separado. La columna es nullable para la clase de recuperación fuera de horario; como en
+PostgreSQL dos `NULL` se consideran distintos y el índice no bloquearía duplicados, se
+declara con `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15 o superior).
+
+### `overdue` deja de ser un estado guardado
+`ChargeStatus` queda en `pending`, `partially_paid`, `paid` y `cancelled`. Vencido se
+calcula al consultar: `due_on < CURRENT_DATE` y el cobro sin saldar.
+
+*Motivo:* guardarlo obligaría a una tarea programada que recorriera la tabla cada
+medianoche para cambiar filas que nadie tocó, y entre la medianoche y esa tarea la base
+mentiría. «Por vencer» es la misma lectura con la comparación al revés.
+
+### `topics` sin único sobre la posición
+Se quita el único sobre `(course_subject_id, position)`.
+
+*Motivo:* reordenar los temas rompería la restricción a mitad de camino; haría falta
+liberar posiciones en pasos intermedios para algo que no lo necesita. El orden se mantiene
+con `position` a secas y se desempata por `id`.
+
+### Al proveedor de IA no se le envían nombres
+Regla del proyecto: hacia la API sale el `student_code` y nada más. Nunca `name`,
+`username`, `email`, `birth_date` ni el contacto del tutor. El proveedor devuelve el
+código, y **el backend reasocia** con `students.id` al guardar las alertas. `reason` se
+guarda tal como vuelve, así que tampoco contiene nombres: la interfaz los compone al
+mostrar. Un código que vuelva y no exista en la gestión analizada descarta esa alerta.
+
+*Motivo:* son datos de menores (brief §13). El código interno no identifica a nadie fuera
+de esta base: una filtración del lado del proveedor expondría rendimiento y asistencia,
+pero no de quién son.
+
+### Componentes de evaluación: pendiente opcional
+Queda documentado, **sin entrar al modelo ni al conteo de tablas**: `evaluation_components`
+(dimensiones tipo ser / saber / hacer / decidir, con su peso, configurables por gestión) y
+una columna nullable `grades.evaluation_component_id`.
+
+*Por qué no ahora:* el brief no lo pide, ningún diseño aprobado muestra el desglose por
+dimensiones, y el peso de cada una es una decisión pedagógica del colegio que no está
+tomada. Añadirlo después cuesta dos migraciones y una columna nullable.
+
+---
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit
