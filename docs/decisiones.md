@@ -110,9 +110,9 @@ y cualquier dato biométrico.
 *Motivo:* brief §13. Son datos de menores y cada campo tiene que justificar su existencia;
 lo que no se guarda no se puede filtrar.
 
-*A confirmar:* `birth_date` y el contacto del tutor son los dos campos más discutibles.
-Están porque el expediente académico necesita la fecha y secretaría necesita avisar sobre
-pensiones vencidas. Si no hacen falta, se quitan.
+*Confirmado el 2026-12-29:* `birth_date` y el contacto del tutor **se mantienen**. Son los
+dos campos personales más discutibles y quedan porque el expediente académico necesita la
+fecha y secretaría necesita avisar sobre pensiones vencidas.
 
 ### Una sola tabla de notas
 `grades` cubre tanto la calificación de una entrega (con `assignment_id` y
@@ -146,6 +146,72 @@ Historia, misión, visión, niveles y vida estudiantil viven en `lang/es` y
 
 *Motivo:* es contenido que cambia una vez al año; un gestor completo sería trabajo sin
 beneficio para el MVP. Las cifras de la franja parallax sí se calculan de la base.
+
+---
+
+## 2026-12-29 · Sprint 0, Fase 3 — Correcciones al modelo tras revisión
+
+Seis observaciones del dueño del proyecto sobre la primera versión del modelo.
+
+### Entregas en grupo: una entrega, una nota por integrante
+La primera versión decía que «la nota se replica a los integrantes», lo cual era
+incompatible con el único sobre `grades.submission_id`. Se resuelve **ajustando la
+restricción**: una sola fila de `submissions` por grupo y el único de `grades` pasa de
+`(submission_id)` a `(submission_id, student_id)`.
+
+*Descartado:* una fila de `submissions` por integrante. Duplicaría `submission_files`
+sobre el mismo archivo, dejaría el estado de la entrega ambiguo entre cuatro filas, y no
+aporta nada: la nota diferenciada por integrante ya sale de tener una fila de `grades` por
+cada uno.
+
+Se agrega `submissions.submitted_by_student_id` (qué integrante subió el archivo, distinto
+de a quién se califica) y una restricción `check`: exactamente una de `student_id` y
+`student_group_id` es no nula. Los únicos de `submissions` pasan a ser dos índices
+parciales.
+
+### Asistencia por bloque de horario
+`attendance_sessions` gana `schedule_slot_id` y su único pasa a
+`(course_subject_id, session_date, schedule_slot_id)`.
+
+*Motivo:* una misma materia puede tener dos bloques el mismo día, y cada uno se pasa por
+separado. La columna es nullable para la clase de recuperación fuera de horario; como en
+PostgreSQL dos `NULL` se consideran distintos y el índice no bloquearía duplicados, se
+declara con `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15 o superior).
+
+### `overdue` deja de ser un estado guardado
+`ChargeStatus` queda en `pending`, `partially_paid`, `paid` y `cancelled`. Vencido se
+calcula al consultar: `due_on < CURRENT_DATE` y el cobro sin saldar.
+
+*Motivo:* guardarlo obligaría a una tarea programada que recorriera la tabla cada
+medianoche para cambiar filas que nadie tocó, y entre la medianoche y esa tarea la base
+mentiría. «Por vencer» es la misma lectura con la comparación al revés.
+
+### `topics` sin único sobre la posición
+Se quita el único sobre `(course_subject_id, position)`.
+
+*Motivo:* reordenar los temas rompería la restricción a mitad de camino; haría falta
+liberar posiciones en pasos intermedios para algo que no lo necesita. El orden se mantiene
+con `position` a secas y se desempata por `id`.
+
+### Al proveedor de IA no se le envían nombres
+Regla del proyecto: hacia la API sale el `student_code` y nada más. Nunca `name`,
+`username`, `email`, `birth_date` ni el contacto del tutor. El proveedor devuelve el
+código, y **el backend reasocia** con `students.id` al guardar las alertas. `reason` se
+guarda tal como vuelve, así que tampoco contiene nombres: la interfaz los compone al
+mostrar. Un código que vuelva y no exista en la gestión analizada descarta esa alerta.
+
+*Motivo:* son datos de menores (brief §13). El código interno no identifica a nadie fuera
+de esta base: una filtración del lado del proveedor expondría rendimiento y asistencia,
+pero no de quién son.
+
+### Componentes de evaluación: pendiente opcional
+Queda documentado, **sin entrar al modelo ni al conteo de tablas**: `evaluation_components`
+(dimensiones tipo ser / saber / hacer / decidir, con su peso, configurables por gestión) y
+una columna nullable `grades.evaluation_component_id`.
+
+*Por qué no ahora:* el brief no lo pide, ningún diseño aprobado muestra el desglose por
+dimensiones, y el peso de cada una es una decisión pedagógica del colegio que no está
+tomada. Añadirlo después cuesta dos migraciones y una columna nullable.
 
 ---
 
