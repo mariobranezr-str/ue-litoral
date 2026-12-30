@@ -70,6 +70,85 @@ exige un directorio casi vacío y los `.gitkeep` chocarían con él. En la Fase 
 
 ---
 
+## 2026-12-29 · Sprint 0, Fase 3 — Modelo de datos
+
+### Escala de notas configurable
+El brief no fija escala de calificación. Se modela como dato, no como constante:
+`grading_scales` (rango, nota de aprobación, decimales, redondeo) con
+`grading_scale_bands` para escalas cualitativas. Se resuelve en cascada: la materia anula
+al año, y el año anula a la escala por defecto de la instalación.
+
+*Motivo:* el brief dice que el sistema se personaliza a pedido y se instala una vez por
+colegio (§1). Cambiar de 0–100 a 1–7 no debería tocar código.
+
+*Consecuencia:* `grades` guarda la nota cruda (`score` y `max_score` de la actividad), sin
+convertir. Un cambio de escala no reescribe el histórico.
+
+Para la gestión 2027 se siembra **0 a 100, aprobación en 51, sin decimales**, que es la
+escala de las notas que aparecen en los diseños.
+
+### Los cobros van separados de los pagos
+Tres tablas en vez de una: `charges` (lo que se debe), `payments` (lo que entró) y
+`payment_allocations` (qué parte de qué pago salda qué cobro), más `fee_concepts` como
+plan de cobros de la gestión.
+
+*Motivo:* una sola tabla no resuelve el pago que cubre dos meses, el pago parcial, ni la
+deuda impaga — que sin tabla de cobros no existiría en la base, y es justamente lo que el
+panel de administración necesita para el «78% cobrado». También deja lista la conciliación
+cuando llegue la pasarela real: el webhook crea el pago y la aplicación es un paso
+posterior y auditable.
+
+### Mínimo de datos personales
+De los estudiantes se guarda nombre, código interno, fecha de nacimiento (nullable) y un
+solo contacto familiar (nombre y teléfono). `users.email` es **nullable**: el ingreso es
+por `username`, porque los estudiantes pueden no tener correo.
+
+**Fuera del modelo a propósito:** dirección, carnet o documento de identidad, fotografía,
+lugar de nacimiento, datos médicos, datos de hermanos, ocupación o ingresos de la familia,
+y cualquier dato biométrico.
+
+*Motivo:* brief §13. Son datos de menores y cada campo tiene que justificar su existencia;
+lo que no se guarda no se puede filtrar.
+
+*A confirmar:* `birth_date` y el contacto del tutor son los dos campos más discutibles.
+Están porque el expediente académico necesita la fecha y secretaría necesita avisar sobre
+pensiones vencidas. Si no hacen falta, se quitan.
+
+### Una sola tabla de notas
+`grades` cubre tanto la calificación de una entrega (con `assignment_id` y
+`submission_id`) como la nota suelta de un examen presencial (sin ellos). `submissions`
+guarda el estado de la entrega, nunca el puntaje.
+
+*Motivo:* evitar dos cifras que puedan contradecirse.
+
+### `term_results` como tabla calculada
+Guarda el resultado del trimestre por estudiante y materia, aunque se derive de `grades`.
+
+*Motivo:* el cierre de notas tiene que congelar el resultado con la escala vigente en ese
+momento; el panel muestra promedios sobre 642 estudiantes en cada carga; y el reporte de
+IA compara un trimestre contra el anterior.
+
+### Asistencia por sesión de clase, no por día
+Un estudiante puede estar presente en Matemáticas y ausente en Física el mismo día. La
+enumeración incluye `late` y `excused` además de los dos botones del diseño, para que el
+reporte de riesgo no cuente como abandono a quien presentó licencia.
+
+### La identidad del denunciante es cuestión de política, no de columna
+`abuse_reports.reporter_id` nunca es nulo; que solo el superadmin pueda verlo se aplica en
+`AbuseReportPolicy`.
+
+*Motivo:* una columna «anónimo» obligaría a decidir en el momento de guardar; la política
+permite cambiar quién puede ver qué sin migrar datos.
+
+### Contenido de la landing en traducciones, no en tablas
+Historia, misión, visión, niveles y vida estudiantil viven en `lang/es` y
+`school_profile`. Solo las noticias tienen tabla.
+
+*Motivo:* es contenido que cambia una vez al año; un gestor completo sería trabajo sin
+beneficio para el MVP. Las cifras de la franja parallax sí se calculan de la base.
+
+---
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit
