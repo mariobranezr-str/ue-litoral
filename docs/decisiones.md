@@ -217,11 +217,37 @@ tomada. Añadirlo después cuesta dos migraciones y una columna nullable.
 
 ## Pendientes para la Fase 4
 
-### Versión de Laravel y starter kit
-**Antes de instalar**, verificar en la documentación oficial de Laravel cuál es la versión
-estable vigente y cuál es el starter kit actual para **React + Inertia + TypeScript**. Laravel
-Breeze, que menciona el brief (§12), pudo haber sido reemplazado por los starter kits nuevos.
-El resultado de esa verificación se anota aquí.
+### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
+
+Consultado en la documentación oficial (`laravel.com/docs`, versión **13.x**): páginas
+*Release Notes*, *Starter Kits*, *Installation* y *Sail*.
+
+**Laravel 13 es la versión estable**, publicada el 17 de marzo de 2026. Requiere **PHP 8.3
+a 8.6**. Correcciones de errores hasta el tercer trimestre de 2027 y parches de seguridad
+hasta el 17 de marzo de 2028.
+
+Laravel 12 ya salió de su ventana de corrección de errores (13 de agosto de 2026) y solo
+recibe parches de seguridad hasta febrero de 2027. Arrancar un proyecto nuevo en 12 sería
+empezar con menos de dos meses de soporte pleno.
+
+**El starter kit oficial de React** trae exactamente lo que necesita el proyecto:
+Inertia 3, React 19, TypeScript, Tailwind 4 y la biblioteca de componentes shadcn/ui. El
+TypeScript viene por defecto, no es una opción. Se crea con `laravel new <app>`, que
+pregunta de forma interactiva por el lenguaje y el starter kit; `--php` salta la pregunta
+del lenguaje.
+
+**Breeze ya no existe en la documentación.** Ni Breeze ni Jetstream aparecen en las
+páginas de instalación, release notes o starter kits. La autenticación de los starter kits
+la provee ahora **Laravel Fortify**, con login, registro, recuperación de contraseña,
+verificación de correo, limitación de intentos y, activados por defecto, doble factor
+(TOTP) y claves de acceso (passkeys). El brief (§12) menciona «Breeze/Sanctum»: esa línea
+queda desactualizada y hay que corregirla.
+
+**Laravel Sail no sirve para este proyecto.** Existe en la versión 13 y funciona en
+Windows vía WSL2, pero su `compose.yaml` trae MySQL por defecto y **PostgreSQL no aparece
+en su documentación**, y sirve la aplicación con `artisan serve` en vez de un servidor web
+de verdad. El despliegue previsto es VPS con Nginx (brief §12), así que el entorno local se
+escribe a mano con php-fpm + Nginx + PostgreSQL, que reproduce el de producción.
 
 ### Mover el proyecto al sistema de archivos de WSL
 Evaluar trasladar el repositorio a `~/proyectos/ue-litoral` dentro de WSL2, en lugar de
