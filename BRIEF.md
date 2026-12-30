@@ -167,7 +167,7 @@ Todas las animaciones se detienen con `prefers-reduced-motion: reduce`.
 - PWA: manifest + service worker (vite-plugin-pwa)
 - Backend (MVC): Laravel
 - Base de datos: PostgreSQL
-- Autenticación: Laravel (Breeze/Sanctum) con roles y permisos (spatie/laravel-permission)
+- Autenticación: Fortify (incluido en el starter kit oficial de React) con roles y permisos (spatie/laravel-permission)
 - Archivos: disco del servidor o almacenamiento compatible con S3
 - Servidor: VPS con Docker + Nginx + HTTPS
 

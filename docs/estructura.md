@@ -6,18 +6,23 @@
 
 | Capa | Elección |
 |---|---|
-| Backend (MVC) | Laravel · PHP 8.3 |
-| Puente servidor-cliente | Inertia.js |
-| Frontend | React + TypeScript · Vite |
-| Estilos | Tailwind CSS con los tokens del brief (§11) |
+| Backend (MVC) | Laravel 13 · PHP 8.4 |
+| Puente servidor-cliente | Inertia 3 |
+| Frontend | React 19 + TypeScript · Vite |
+| Estilos | Tailwind 4 y shadcn/ui, con los tokens del brief (§11) sobreescritos en `app.css` |
 | Animación | Motion (Framer Motion) en los paneles; la landing conserva el CSS/JS del diseño aprobado |
 | Base de datos | PostgreSQL 16 |
-| Autenticación y roles | Starter kit oficial de Laravel para React + `spatie/laravel-permission` |
+| Autenticación y roles | Starter kit oficial de React, con Fortify + `spatie/laravel-permission`. **Sin registro público:** `Features::registration()` desactivado |
 | PWA | `vite-plugin-pwa` (sprint final) |
 | Entorno local | Docker Compose: php-fpm, nginx, postgres, node, mailpit |
 
-La versión exacta de Laravel y el starter kit vigente para React + Inertia + TypeScript
-se verifican contra la documentación oficial en la Fase 4, antes de instalar nada.
+Verificado contra la documentación oficial el 2026-12-30 (`laravel.com/docs` 13.x):
+Laravel 13 es la versión estable y el starter kit de React trae Inertia 3, React 19,
+TypeScript, Tailwind 4 y shadcn/ui, con autenticación por Fortify. Breeze ya no figura en
+la documentación. El detalle está en `docs/decisiones.md`.
+
+El proyecto vive en **`~/proyectos/ue-litoral` dentro de Ubuntu (WSL2)**, no en el sistema
+de archivos de Windows.
 
 ## Dónde está el MVC
 
@@ -49,7 +54,8 @@ ue-litoral/
 ├─ docker/
 │  ├─ php/        Dockerfile, php.ini
 │  ├─ nginx/      default.conf
-│  └─ node/       Dockerfile
+│  ├─ node/       Dockerfile (Node y PHP, que Wayfinder necesita)
+│  └─ postgres/   script que crea la base de pruebas
 │
 ├─ docs/
 │  ├─ estructura.md            este documento
@@ -106,8 +112,8 @@ ue-litoral/
 │  │  │  ├─ Landing/           según design/landing/index.html
 │  │  │  ├─ Auth/              Login, ChangePassword
 │  │  │  ├─ Admin/  Teacher/  Student/  Payments/
-│  │  ├─ Layouts/              PublicLayout, DashboardLayout
-│  │  ├─ Components/
+│  │  ├─ layouts/              PublicLayout, DashboardLayout
+│  │  ├─ components/
 │  │  │  ├─ ui/                Button, Card, Badge, Table, StatTile…
 │  │  │  └─ brand/             escudo SVG y marca del colegio
 │  │  ├─ lib/

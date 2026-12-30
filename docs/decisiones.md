@@ -215,26 +215,159 @@ tomada. Añadirlo después cuesta dos migraciones y una columna nullable.
 
 ---
 
+## 2026-12-30 · Sprint 0, Fase 4 — Decisiones del entorno
+
+### PHP 8.4 en el contenedor
+Laravel 13 admite de PHP 8.3 a 8.6. Se elige **8.4**: es hoy la versión con extensiones e
+imágenes oficiales más rodadas, y queda dentro del rango soportado por la 13 durante toda
+la vida del proyecto. La 8.5 tendría un año más de soporte, a cambio de ser más nueva para
+extensiones como `redis` o `imagick`.
+
+### Se conserva shadcn/ui y se sobreescriben los tokens
+El starter kit oficial de React trae shadcn/ui, que el brief no menciona. Se conserva.
+
+*Motivo:* shadcn/ui no es una biblioteca de estilos ajena, son componentes Tailwind que se
+copian al proyecto y se configuran con variables CSS. Los colores, radios y tipografías del
+brief (§11) se aplican sobreescribiendo esas variables en `resources/css/app.css`, y lo que
+se gana a cambio es accesibilidad y manejo de foco ya resueltos en diálogos, menús, tablas
+y formularios — justamente lo que exige el brief con las áreas táctiles de 44 px y el
+contraste mínimo.
+
+### Sin registro público: se desactiva en Fortify
+En el colegio **las cuentas las crea el administrador**; nadie se registra por su cuenta
+(brief §3: «No hay registro público»). Al instalar el starter kit hay que:
+
+1. Desactivar `Features::registration()` en `config/fortify.php`.
+2. Quitar la página de registro del frontend (`resources/js/pages/auth/register.tsx` o
+   equivalente) y cualquier componente que solo use ella.
+3. Quitar el enlace «Registrarse» del formulario de ingreso y de donde aparezca.
+4. Añadir una prueba que verifique que `POST /register` responde 404 y que la ruta no está
+   registrada, para que una actualización del starter kit no la reponga en silencio.
+
+*Motivo:* dejar la ruta viva pero sin enlace no es desactivarla. Son datos de menores
+(brief §13) y un endpoint de registro abierto permitiría crear cuentas sin pasar por
+secretaría.
+
+*A revisar al instalar:* el starter kit activa por defecto doble factor (TOTP) y passkeys.
+Ninguno de los dos estorba, pero hay que decidir si se dejan activos para estudiantes o
+solo para administración y docentes. Queda anotado para el Sprint 1, cuando se construya
+el ingreso.
+
+### Pruebas sobre PostgreSQL, en una base aparte
+El kit prueba con SQLite en memoria. Se cambia a la base `ue_litoral_test`, que se crea sola
+al inicializar el volumen.
+
+*Motivo:* el modelo usa `UNIQUE NULLS NOT DISTINCT` (PostgreSQL 15 o superior). Va en base
+aparte porque las pruebas borran las tablas. Por lo mismo, `.env` no se inyecta con
+`env_file`: esas variables ganarían a las de `phpunit.xml` y se borraría la de desarrollo.
+
+### Orden alfabético en español
+La base se crea con el proveedor ICU y la configuración `es-BO`, para que las listas pongan
+Álvarez junto a Aguilar y la ñ después de la n. Se fija al crear la base: **producción debe
+crearse igual**.
+
+### PHP también en el contenedor de Node
+El kit usa Wayfinder, que ejecuta `php artisan` desde Vite para generar las rutas tipadas.
+
+### `localhost:8080` en vez de `litoral.test` — reemplaza lo dicho en la Fase 1
+`APP_URL` pasa a `http://localhost:8080`, que ya era la dirección del README.
+
+*Motivo:* no obliga a editar el archivo `hosts` ni a ocupar el puerto 80, y las passkeys
+solo funcionan con HTTPS o en `localhost`.
+
+### Ajustes al starter kit
+- Registro retirado con `install:features`, más `RegistrationDisabledTest`.
+- Se quitan `laravel/sail` (descartado) y `laravel/chisel` (solo servía al instalar).
+- `vite-plus` sube a 1.12.0 con su Vite correspondiente, por un aviso de seguridad alto.
+- `resources/js/pages` pasa a `Pages`, como fija `CLAUDE.md`. Las demás carpetas de
+  `resources/js` conservan la minúscula del kit, de la que depende shadcn/ui.
+- El seeder del kit creaba un usuario con contraseña conocida; se quita.
+- `design/` y los `.md` quedan fuera del formateador (`npm run check:fix`).
+- No se incorpora el flujo de GitHub Actions del kit: usa SQLite y PHP 8.3.
+
+### A resolver en el Sprint 1
+- El perfil del kit deja que **cada usuario borre su propia cuenta**. El brief (§5 y §6) pide
+  una solicitud que aprueba la administración.
+- El ingreso del kit es por correo; el modelo lo define por `username`.
+- Los textos del kit están en inglés y falta `lang/es`.
+- El doble factor y las passkeys siguen activos, a la espera de decidir para qué roles.
+
 ## Pendientes para la Fase 4
 
-### Versión de Laravel y starter kit
-**Antes de instalar**, verificar en la documentación oficial de Laravel cuál es la versión
-estable vigente y cuál es el starter kit actual para **React + Inertia + TypeScript**. Laravel
-Breeze, que menciona el brief (§12), pudo haber sido reemplazado por los starter kits nuevos.
-El resultado de esa verificación se anota aquí.
+### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
 
-### Mover el proyecto al sistema de archivos de WSL
-Evaluar trasladar el repositorio a `~/proyectos/ue-litoral` dentro de WSL2, en lugar de
-dejarlo en `C:\Users\...\Desktop`.
+Consultado en la documentación oficial (`laravel.com/docs`, versión **13.x**): páginas
+*Release Notes*, *Starter Kits*, *Installation* y *Sail*.
 
-*Motivo:* Docker Desktop en Windows monta las rutas de Windows a través de un puente de red
-(9p/virtiofs). Para un proyecto PHP, que lee miles de archivos de `vendor/` en cada petición,
-eso hace la diferencia entre una respuesta en decenas de milisegundos y una en segundos. Los
-archivos que viven en el sistema de archivos de WSL se leen de forma nativa.
+**Laravel 13 es la versión estable**, publicada el 17 de marzo de 2026. Requiere **PHP 8.3
+a 8.6**. Correcciones de errores hasta el tercer trimestre de 2027 y parches de seguridad
+hasta el 17 de marzo de 2028.
 
-*A tener en cuenta:* el traslado cambia la ruta del proyecto en el editor, y los archivos
-dejan de verse desde el Explorador de Windows salvo por `\\wsl$\`. La decisión se toma y se
-registra en la Fase 4.
+Laravel 12 ya salió de su ventana de corrección de errores (13 de agosto de 2026) y solo
+recibe parches de seguridad hasta febrero de 2027. Arrancar un proyecto nuevo en 12 sería
+empezar con menos de dos meses de soporte pleno.
+
+**El starter kit oficial de React** trae exactamente lo que necesita el proyecto:
+Inertia 3, React 19, TypeScript, Tailwind 4 y la biblioteca de componentes shadcn/ui. El
+TypeScript viene por defecto, no es una opción. Se crea con `laravel new <app>`, que
+pregunta de forma interactiva por el lenguaje y el starter kit; `--php` salta la pregunta
+del lenguaje.
+
+**Breeze ya no existe en la documentación.** Ni Breeze ni Jetstream aparecen en las
+páginas de instalación, release notes o starter kits. La autenticación de los starter kits
+la provee ahora **Laravel Fortify**, con login, registro, recuperación de contraseña,
+verificación de correo, limitación de intentos y, activados por defecto, doble factor
+(TOTP) y claves de acceso (passkeys). El brief (§12) decía «Breeze/Sanctum»; **esa línea se
+corrigió** el 2026-12-30 a «Fortify (incluido en el starter kit oficial de React)», con la
+aprobación del dueño del proyecto.
+
+**Laravel Sail admite PostgreSQL, pero se descarta igual.** Existe en la versión 13 y
+funciona en Windows vía WSL2.
+
+*Corrección del 2026-12-30:* una versión anterior de esta bitácora decía que Sail no
+soportaba PostgreSQL. **Era falso.** La página de documentación solo documenta MySQL,
+Redis, Mailpit y unos pocos servicios más, y no menciona ni `--with` ni `pgsql`; pero el
+código fuente del paquete sí. En
+`laravel/sail:1.x/src/Console/InstallCommand.php` la firma del comando incluye
+`{--with= : The services that should be included in the installation}`, y en el trait
+`Concerns/InteractsWithDockerComposeServices.php` la lista `$services` contiene `pgsql`
+junto a `mysql`, `mariadb`, `mongodb`, `redis`, `valkey`, `memcached`, `meilisearch`,
+`typesense`, `rustfs`, `mailpit`, `mailtrap-local`, `rabbitmq`, `selenium` y `soketi`.
+Hay un `stubs/pgsql.stub` y el instalador ajusta el entorno a `DB_CONNECTION=pgsql`,
+`DB_HOST=pgsql` y `DB_PORT=5432`. Lo que ocurre es que `$defaultServices` es
+`['mysql', 'redis', 'selenium', 'mailpit']`, y por eso la documentación solo habla de
+MySQL. **`php artisan sail:install --with=pgsql` es válido.**
+
+*La razón real del descarte:* **Sail sirve la aplicación con `artisan serve`**, el
+servidor embebido de PHP, no con un servidor web de verdad. El despliegue previsto es VPS
+con Docker + Nginx + HTTPS (brief §12), y queremos que el entorno local sea igual al de
+producción. Con php-fpm + Nginx escritos a mano, las cabeceras, las reglas de reescritura,
+el límite de subida de archivos y el manejo de estáticos se prueban en local tal como
+correrán en el servidor. Con `artisan serve` esas diferencias aparecerían recién al
+desplegar.
+
+### Mover el proyecto al sistema de archivos de WSL — APROBADO el 2026-12-30
+El proyecto se traslada a `~/proyectos/ue-litoral` dentro de Ubuntu (WSL2). Se hace por
+clon nuevo desde GitHub, no moviendo archivos, y la carpeta de Windows se conserva hasta
+verificar que el entorno levanta.
+
+*Motivo:* Docker Desktop monta las rutas de Windows en los contenedores a través de un
+puente de archivos. Para PHP eso pesa de forma particular, porque cada petición abre miles
+de archivos de `vendor/` y cada apertura cruza el puente; lo que en ext4 nativo tarda
+decenas de milisegundos puede tardar segundos. Afecta igual a `npm install` y al *file
+watcher* de Vite, que en rutas de Windows a veces no detecta los cambios.
+
+*Regla derivada:* no se edita el proyecto desde programas de Windows vía `\\wsl$\`, ni se
+trabaja en `/mnt/c/...` desde Linux. Cruzar en cualquiera de los dos sentidos reintroduce
+el mismo coste y puede dañar permisos.
+
+*A tener en cuenta:* la ruta cambia en el editor; los archivos dejan de verse desde el
+Explorador salvo por `\\wsl$`; y el disco virtual de la distro crece y no se encoge solo al
+borrar archivos.
+
+*Estado del entorno verificado el 2026-12-30:* WSL 3.0.5.0 con Ubuntu en versión 2,
+Docker 29.10.2 y Compose v5.8.1 ya integrados dentro de la distro, 955 GB libres en ext4.
+Dentro de Ubuntu hay `git` 2.53.0 pero **sin identidad configurada**, y **no hay `gh`**.
 
 ### Comandos sin `make`
 En Windows no hay `make` instalado. El `Makefile` se entrega igual (funciona desde WSL), pero
