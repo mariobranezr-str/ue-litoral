@@ -620,6 +620,37 @@ El diseño del docente solo ofrece «Presente» y «Falta», pero la enumeració
 injustificada, y el reporte de riesgo de la IA no debe contar como abandono a quien
 presentó licencia médica.
 
+### Pendiente opcional: componentes de evaluación
+
+No entra en el MVP y **no está contado entre las tablas del modelo**. Queda anotado aquí
+porque, si se decide más adelante, condiciona cómo se calcula `term_results`.
+
+La idea es que la nota del trimestre no salga de un promedio ponderado plano, sino de
+**dimensiones de evaluación** con su propio peso — en el currículo boliviano, *ser*,
+*saber*, *hacer* y *decidir*. Serían dos tablas:
+
+```
+evaluation_components
+  id · school_year_id · name ("Saber") · code · weight_percent · position · is_active
+
+grades
+  evaluation_component_id (nullable)
+```
+
+- Configurable **por gestión**, igual que la escala de notas: un año puede repartir
+  35/35/20/10 y el siguiente otra cosa, sin tocar código ni el histórico.
+- La suma de `weight_percent` de la gestión tiene que dar 100; se valida al guardar.
+- `grades.evaluation_component_id` sería **nullable**, de modo que el esquema de hoy
+  sigue siendo válido: una nota sin componente simplemente no entra en ese desglose.
+- `term_results` pasaría a tener una fila de detalle por componente, o un `jsonb` con el
+  desglose.
+
+**Por qué no entra ahora:** el brief no lo pide, ninguno de los diseños aprobados muestra
+un desglose por dimensiones —el panel del estudiante muestra una sola nota por materia— y
+el peso por dimensión es una decisión pedagógica del colegio que todavía no está tomada.
+Añadirlo luego cuesta dos migraciones y una columna nullable, así que esperar no sale
+caro.
+
 ### Índices únicos compuestos
 
 | Tabla | Único sobre |
@@ -816,6 +847,24 @@ erDiagram
 - Los datos que entran al análisis salen de `term_results`, `grades` y
   `attendance_records`. **La llamada a la API ocurre solo en el backend**
   (`app/Services/Ai`), con la clave en `.env`.
+
+### Al proveedor de IA no se le envían nombres
+
+**Regla del proyecto, no recomendación.** Lo que sale hacia la API identifica a cada
+estudiante por su **`student_code`** y nada más. Nunca se envían `users.name`,
+`username`, `email`, `birth_date`, `guardian_name` ni `guardian_phone`.
+
+- El servicio arma el lote con `student_code`, las notas, la asistencia y el curso; el
+  proveedor devuelve `student_code`, nivel de riesgo y motivo; **el backend reasocia** el
+  código con `students.id` al guardar las alertas.
+- `risk_alerts.reason` se guarda tal como vuelve del proveedor y por tanto **tampoco
+  contiene nombres**: la interfaz compone «Bruno Choque · 3.º Sec. A» en el momento de
+  mostrar, uniendo la alerta con el estudiante por `student_id`.
+- El código interno no dice quién es la persona fuera de esta base de datos. Son datos de
+  menores (brief §13): una filtración del lado del proveedor, o su uso para entrenar,
+  expondría rendimiento y asistencia, pero no a quién pertenecen.
+- La validación es doble: un `student_code` que vuelva y no exista en la gestión
+  analizada descarta esa alerta en lugar de crearla.
 
 ---
 
