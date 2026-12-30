@@ -598,3 +598,389 @@ presentó licencia médica.
 | `attendance_records` | `(attendance_session_id, student_id)` |
 | `term_results` | `(student_id, course_subject_id, term_id)` |
 | `grades` | `(submission_id)` cuando no es nulo — una entrega, una nota |
+
+---
+
+## 8. Cobros y pagos
+
+En el MVP los pagos son **solo interfaz** (brief §8), pero el modelo se diseña completo:
+cuando llegue la integración real con banco o pasarela, no debería hacer falta rehacerlo.
+
+La separación es deliberada: **un cobro es una obligación, un pago es un hecho**, y lo que
+los une es una tercera tabla.
+
+```mermaid
+erDiagram
+    FEE_CONCEPTS {
+        bigint id PK
+        bigint school_year_id FK
+        string name "Pensión de abril"
+        string kind "enrollment tuition other"
+        smallint month "nullable: 1 a 12"
+        decimal amount
+        date due_on
+        bigint grade_level_id FK "nullable: monto por nivel"
+        boolean is_active
+    }
+    CHARGES {
+        bigint id PK
+        bigint student_id FK
+        bigint school_year_id FK
+        bigint fee_concept_id FK "nullable si es manual"
+        string description "Matrícula 2027"
+        decimal amount "lo que se debe"
+        decimal paid_amount "suma de lo aplicado"
+        date due_on
+        string status "pending partially_paid paid overdue cancelled"
+        bigint created_by FK
+    }
+    PAYMENTS {
+        bigint id PK
+        bigint student_id FK
+        decimal amount "lo que se recibió"
+        timestamp paid_at
+        string method "qr_demo cash_office transfer"
+        string receipt_number UK "nullable"
+        string reference "nullable"
+        boolean is_demo "true en el MVP"
+        bigint recorded_by FK "nullable si lo hizo el estudiante"
+        text notes "nullable"
+    }
+    PAYMENT_ALLOCATIONS {
+        bigint id PK
+        bigint payment_id FK
+        bigint charge_id FK
+        decimal amount "parte aplicada a este cobro"
+    }
+    SCHOOL_YEARS ||--o{ FEE_CONCEPTS : "define"
+    GRADE_LEVELS ||--o{ FEE_CONCEPTS : "diferencia monto por"
+    FEE_CONCEPTS ||--o{ CHARGES : "genera"
+    STUDENTS ||--o{ CHARGES : "debe"
+    STUDENTS ||--o{ PAYMENTS : "paga"
+    CHARGES ||--o{ PAYMENT_ALLOCATIONS : "se salda con"
+    PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : "se aplica a"
+```
+
+### Las tres tablas, y por qué son tres
+
+| Tabla | Qué es | Ejemplo |
+|---|---|---|
+| `fee_concepts` | **El plan de cobros de la gestión.** Lo define la administración una vez | «Pensión de abril, Bs 450,00, vence el 10/04» |
+| `charges` | **Lo que un estudiante concreto debe.** Una fila por estudiante y concepto | «Ana Quispe debe la pensión de abril» |
+| `payments` | **El dinero que efectivamente entró.** Existe aunque todavía no se sepa a qué cobro aplicarlo | «Se recibieron Bs 900,00 por QR el 08/04» |
+| `payment_allocations` | **Qué parte de qué pago salda qué cobro** | «De esos Bs 900,00, Bs 450,00 van a abril y Bs 450,00 a mayo» |
+
+Juntar cobro y pago en una sola tabla parece más simple hasta el primer caso real, y
+entonces deja de funcionar:
+
+- **Un pago que cubre varios meses.** La familia paga abril y mayo juntos: un `payment`,
+  dos filas en `payment_allocations`.
+- **Un pago parcial.** Abonan Bs 200,00 de una pensión de Bs 450,00: el cobro queda en
+  `partially_paid` y acepta otra aplicación después.
+- **Una deuda que nunca se paga.** El cobro existe igual, vencido, y aparece en el
+  informe de pendientes. Sin tabla de cobros, lo que nadie pagó sencillamente no existe
+  en la base, y el «78% cobrado» del panel de administración no se podría calcular.
+- **Un pago mal aplicado.** Se corrige moviendo la asignación, sin borrar el registro de
+  que el dinero entró.
+- **La conciliación futura.** Cuando llegue la pasarela real, el webhook crea un `payment`
+  y la aplicación a cobros es un paso posterior y auditable.
+
+### Reglas de integridad
+
+- `charges.paid_amount` es la suma de sus `payment_allocations.amount` y se mantiene en la
+  misma transacción que la asignación.
+- La suma de las asignaciones de un pago nunca excede `payments.amount`; la de un cobro
+  nunca excede `charges.amount`.
+- `charges.status` se deriva: `paid_amount = 0` → `pending`; `0 < paid_amount < amount` →
+  `partially_paid`; `paid_amount >= amount` → `paid`. `overdue` es `pending` o
+  `partially_paid` con `due_on` ya pasado — es lo que pinta de ámbar el estado de cuenta.
+- Un cobro con pagos aplicados no se borra: se cancela (`cancelled`).
+- Único sobre `(student_id, fee_concept_id)` en `charges`: un concepto se cobra una sola
+  vez por estudiante.
+
+### Qué significa «solo interfaz» en el MVP
+
+`payments.is_demo` queda en `true` mientras `PAYMENTS_DEMO_MODE` lo esté, y la interfaz
+muestra siempre «Modo demostración · sin cobros reales». El botón «Pagar» del estudiante
+genera un `payment` con `method = qr_demo` y un `receipt_number` simulado — el
+«Comprobante simulado N.º 000123» del diseño. «Marcar como recibido» en administración
+crea uno con `method = cash_office` y `recorded_by` apuntando a quien lo registró.
+
+Ninguna de las dos acciones contacta a un banco. Lo que falta para el cobro real es
+exterior al modelo: webhooks, idempotencia y conciliación.
+
+### Qué alimenta cada vista
+
+| Vista del diseño | Consulta |
+|---|---|
+| «Pagado en la gestión» | Suma de `payment_allocations` del estudiante en la gestión |
+| «Pendiente» | `SUM(amount - paid_amount)` de sus cobros no cancelados |
+| «Próximo vencimiento» | El cobro impago con el `due_on` más cercano |
+| Estado de cuenta | Sus `charges` ordenados por `due_on` |
+| Historial de pagos | Sus `payments` con el concepto que vino por la asignación |
+| «Pensiones de marzo cobradas: 78%» | Cobros del concepto de marzo: pagados sobre el total |
+| «Pensiones por nivel» | Lo mismo, agrupado por `grade_levels` vía el curso inscrito |
+
+---
+
+## 9. Reportes de IA
+
+El MVP genera un reporte de rendimiento y riesgo de abandono a partir de notas y
+asistencia. **Cada alerta explica su motivo** y solo la ve el superadmin (brief §9).
+
+```mermaid
+erDiagram
+    RISK_REPORTS {
+        bigint id PK
+        bigint school_year_id FK
+        bigint term_id FK
+        string status "queued completed failed"
+        string model "modelo de IA utilizado"
+        jsonb parameters "umbrales de la corrida"
+        text summary "nullable"
+        timestamp generated_at "nullable"
+        bigint generated_by FK
+    }
+    RISK_ALERTS {
+        bigint id PK
+        bigint risk_report_id FK
+        bigint student_id FK
+        bigint course_id FK
+        string level "high medium low"
+        text reason "el motivo, en español"
+        jsonb metrics "las cifras que lo sustentan"
+        timestamp acknowledged_at "nullable"
+        bigint acknowledged_by FK "nullable"
+        text action_note "nullable"
+    }
+    SCHOOL_YEARS ||--o{ RISK_REPORTS : "se analiza en"
+    TERMS ||--o{ RISK_REPORTS : "corresponde a"
+    RISK_REPORTS ||--o{ RISK_ALERTS : "contiene"
+    STUDENTS ||--o{ RISK_ALERTS : "señalada en"
+    COURSES ||--o{ RISK_ALERTS : "ubica en"
+```
+
+- **`reason`** es el texto que muestra el panel: «Bajó 18 puntos en Matemáticas y faltó 4
+  veces en marzo». Es obligatorio: una alerta sin motivo no se guarda.
+- **`metrics`** guarda las cifras que sustentan ese texto (caída de promedio, faltas,
+  tareas no entregadas). Separar el dato de la frase permite verificar la afirmación de
+  la IA contra la base y detectar si se inventó algo.
+- **`model` y `parameters`** dejan constancia de con qué se generó cada corrida, para que
+  un reporte de marzo siga siendo interpretable cuando cambien el modelo o los umbrales.
+- **`acknowledged_at` y `action_note`** registran que el director revisó la alerta y qué
+  hizo. El aviso «revisar antes de actuar» del brief exige que la plataforma distinga una
+  alerta vista de una no vista.
+- Los datos que entran al análisis salen de `term_results`, `grades` y
+  `attendance_records`. **La llamada a la API ocurre solo en el backend**
+  (`app/Services/Ai`), con la clave en `.env`.
+
+---
+
+## 10. Gobernanza: auditoría, eliminaciones y denuncias
+
+```mermaid
+erDiagram
+    AUDIT_LOGS {
+        bigint id PK
+        bigint user_id FK "quién lo hizo"
+        string action "created updated deleted"
+        string auditable_type "Grade Payment Charge"
+        bigint auditable_id
+        jsonb old_values "nullable"
+        jsonb new_values "nullable"
+        string ip_address
+        timestamp created_at
+    }
+    DELETION_REQUESTS {
+        bigint id PK
+        bigint requested_by FK
+        string subject_type "User o contenido"
+        bigint subject_id
+        text reason
+        string status "pending approved rejected"
+        bigint reviewed_by FK "nullable"
+        timestamp reviewed_at "nullable"
+        text review_note "nullable"
+    }
+    COMMENTS {
+        bigint id PK
+        string commentable_type "Material Assignment Topic"
+        bigint commentable_id
+        bigint author_id FK
+        text body
+        boolean is_hidden
+        bigint hidden_by FK "nullable"
+    }
+    ABUSE_REPORTS {
+        bigint id PK
+        bigint reporter_id FK "siempre identificado"
+        string target_type "Comment User Material"
+        bigint target_id
+        string category
+        text body
+        string status "open in_review closed"
+        bigint reviewed_by FK "nullable"
+        timestamp reviewed_at "nullable"
+        text resolution_note "nullable"
+    }
+    USERS ||--o{ AUDIT_LOGS : "genera"
+    USERS ||--o{ DELETION_REQUESTS : "solicita"
+    USERS ||--o{ COMMENTS : "escribe"
+    USERS ||--o{ ABUSE_REPORTS : "denuncia"
+    COMMENTS ||--o{ ABUSE_REPORTS : "puede ser denunciado"
+```
+
+### Auditoría
+
+El brief exige registrar quién crea o modifica **notas y pagos** (§13). `audit_logs` es
+polimórfica y se aplica a `grades`, `term_results`, `charges`, `payments`,
+`payment_allocations` y `attendance_records`. Guarda el antes y el después en `jsonb`, de
+modo que una nota alterada se puede reconstruir.
+
+Además, las tablas sensibles llevan su propia columna de autoría (`graded_by`,
+`recorded_by`, `created_by`, `taken_by`): la auditoría responde «qué cambió», esas
+columnas responden «de quién es esto» sin recorrer el historial.
+
+### Solicitudes de eliminación
+
+Un docente o estudiante puede **solicitar** la eliminación de su cuenta (§6), y el
+superadmin o la administración **aprueba** (§5). Nadie borra directamente: la solicitud
+queda registrada con su motivo y su resolución. Al aprobarse, la cuenta se marca con
+`deleted_at` y pierde el acceso, pero las notas y los pagos asociados permanecen, porque
+son parte del registro académico y contable del colegio.
+
+### Comentarios y denuncias
+
+Son **posteriores al MVP** (brief §7), pero el modelo ya los contempla para no migrar
+después. Según lo decidido en la Fase 1:
+
+- **`reporter_id` nunca es nulo.** La denuncia queda identificada, para poder dar
+  seguimiento y descartar denuncias falsas.
+- **Solo el superadmin ve `reporter_id`.** El docente involucrado nunca accede a la
+  identidad del denunciante. Eso se aplica en la política (`AbuseReportPolicy`), no con
+  una columna: la restricción es de acceso, no de dato.
+- Un comentario denunciado se oculta con `is_hidden` en lugar de borrarse, para que quede
+  evidencia de lo que se denunció.
+
+---
+
+## 11. Contenido público
+
+La landing es mayormente estática, salvo las noticias (brief §11, sección 9 de la
+landing).
+
+```mermaid
+erDiagram
+    NEWS_POSTS {
+        bigint id PK
+        string title
+        string slug UK
+        string excerpt
+        text body
+        string cover_path "nullable"
+        timestamp published_at "nullable"
+        boolean is_published
+        bigint author_id FK
+        timestamp deleted_at "nullable"
+    }
+    SCHOOL_PROFILE {
+        bigint id PK
+        string name "U.E. Litoral"
+        string motto
+        smallint founded_year "1985"
+        string address
+        string phone
+        string contact_email
+        string currency "BOB"
+        string timezone
+    }
+    USERS ||--o{ NEWS_POSTS : "publica"
+```
+
+El resto de la landing —historia, misión, visión, niveles, vida estudiantil, cifras—
+vive en los archivos de traducción (`lang/es`) y en `school_profile`, no en tablas: es
+contenido que cambia una vez al año, y darle un gestor completo sería trabajo sin
+beneficio para el MVP.
+
+Las cifras de la franja parallax (642 estudiantes, 38 docentes, 24 cursos, 42 años) se
+calculan de la base en la gestión activa, no se escriben a mano.
+
+---
+
+## 12. Diccionario de enumeraciones
+
+En PostgreSQL se implementan como `varchar` con restricción `check`, respaldadas por
+enums de PHP en `app/Enums`. Es más fácil de migrar que un tipo enumerado nativo.
+
+| Enum | Valores | Dónde |
+|---|---|---|
+| `Role` | `superadmin`, `administrator`, `teacher`, `student` | `roles.name` |
+| `Level` | `primary`, `secondary` | `grade_levels.level` |
+| `EnrollmentStatus` | `active`, `withdrawn`, `transferred` | `enrollments.status` |
+| `MaterialType` | `file`, `link`, `video` | `materials.type` |
+| `AssignmentType` | `homework`, `exam`, `project` | `assignments.type` |
+| `SubmissionStatus` | `pending`, `submitted`, `late`, `graded` | `submissions.status` |
+| `AttendanceStatus` | `present`, `absent`, `late`, `excused` | `attendance_records.status` |
+| `FeeKind` | `enrollment`, `tuition`, `other` | `fee_concepts.kind` |
+| `ChargeStatus` | `pending`, `partially_paid`, `paid`, `overdue`, `cancelled` | `charges.status` |
+| `PaymentMethod` | `qr_demo`, `cash_office`, `transfer` | `payments.method` |
+| `RiskLevel` | `high`, `medium`, `low` | `risk_alerts.level` |
+| `ReportStatus` | `queued`, `completed`, `failed` | `risk_reports.status` |
+| `RequestStatus` | `pending`, `approved`, `rejected` | `deletion_requests.status` |
+| `AbuseStatus` | `open`, `in_review`, `closed` | `abuse_reports.status` |
+
+Los valores se guardan en inglés y se traducen al mostrarlos, vía `lang/es`
+(`CLAUDE.md` §2).
+
+---
+
+## 13. Tablas del framework
+
+Las crea Laravel o `spatie/laravel-permission` y no se modifican: `sessions`,
+`cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`,
+`notifications` (la campana de los paneles), `roles`, `permissions`, `model_has_roles`,
+`model_has_permissions`, `role_has_permissions`.
+
+---
+
+## 14. Resumen
+
+**37 tablas propias**, repartidas así:
+
+| Área | Tablas |
+|---|---|
+| Identidad | `users`, `students`, `teachers`, `school_profile` |
+| Académico | `school_years`, `terms`, `grade_levels`, `courses`, `subjects`, `course_subjects`, `enrollments`, `schedule_slots` |
+| Escala de notas | `grading_scales`, `grading_scale_bands` |
+| Aula virtual | `topics`, `materials`, `assignments`, `assignment_assignees`, `student_groups`, `student_group_members`, `submissions`, `submission_files` |
+| Evaluación | `grades`, `term_results`, `attendance_sessions`, `attendance_records` |
+| Finanzas | `fee_concepts`, `charges`, `payments`, `payment_allocations` |
+| IA | `risk_reports`, `risk_alerts` |
+| Gobernanza | `audit_logs`, `deletion_requests`, `comments`, `abuse_reports` |
+| Público | `news_posts` |
+
+De esas, `comments` y `abuse_reports` corresponden a funcionalidad posterior al MVP: se
+documentan ahora para no rehacer el esquema más adelante.
+
+### Orden de creación de las migraciones
+
+Por dependencias de clave foránea, el orden es: `school_profile` → `grading_scales` →
+`grading_scale_bands` → `users` → `students` → `teachers` → `school_years` → `terms` →
+`grade_levels` → `subjects` → `courses` → `course_subjects` → `enrollments` →
+`schedule_slots` → `topics` → `materials` → `student_groups` →
+`student_group_members` → `assignments` → `assignment_assignees` → `submissions` →
+`submission_files` → `grades` → `term_results` → `attendance_sessions` →
+`attendance_records` → `fee_concepts` → `charges` → `payments` →
+`payment_allocations` → `risk_reports` → `risk_alerts` → `audit_logs` →
+`deletion_requests` → `news_posts` → `comments` → `abuse_reports`.
+
+### Qué sembrarán los seeders
+
+- **`SuperadminSeeder`** — la cuenta del director, con `must_change_password = true`.
+- **`SchoolYear2027Seeder`** — gestión 2027 con sus tres trimestres, los 12 niveles de
+  grado (6 de primaria y 6 de secundaria), la escala 0–100 con aprobación en 51, y los
+  conceptos de cobro: matrícula de Bs 450,00 y diez pensiones mensuales de Bs 450,00 con
+  vencimiento el día 10.
+- **`DemoDataSeeder`** — los datos de los diseños: Ana Quispe en 3.º Sec. A, el profesor
+  Rocha con Matemáticas y Física, las seis materias, el horario y las notas de ejemplo.
+  Solo en entorno local.
