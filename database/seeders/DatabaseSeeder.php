@@ -11,6 +11,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([SuperadminSeeder::class, SchoolYear2027Seeder::class]);
+        $this->call([SuperadminSeeder::class, SchoolYear2027Seeder::class, SchoolProfileSeeder::class]);
     }
 }

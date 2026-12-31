@@ -12,6 +12,14 @@
 
         @fonts
 
+        {{-- La foto de portada es lo primero que se ve: se pide antes que el JavaScript.
+             srcset y sizes iguales a los de components/landing/hero.tsx. --}}
+        @if ($page['component'] === 'welcome')
+            <link rel="preload" as="image" type="image/webp" fetchpriority="high"
+                imagesrcset="@foreach ([480, 768, 1152] as $width){{ Vite::asset("resources/images/landing/portada-{$width}.webp") }} {{ $width }}w{{ $loop->last ? '' : ', ' }}@endforeach"
+                imagesizes="(max-width: 640px) 65vw, 100vw">
+        @endif
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/Pages/{$page['component']}.tsx"])
         <x-inertia::head>

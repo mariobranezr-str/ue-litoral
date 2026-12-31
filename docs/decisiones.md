@@ -568,6 +568,51 @@ protección que las cuentas de ejemplo: fuera de local se niega antes de crear n
 llama y una prueba lo comprueba. Solo completa lo que falta; no cambia ni borra lo existente. Los
 nombres son combinaciones inventadas y no se cargan teléfonos, para no usar el número de nadie.
 
+## 2026-12-31 · Sprint 1, Fase 8 — Landing
+
+El dueño del proyecto aceptó las decisiones de la Fase 7.
+
+### Fotos en WebP y en tres tamaños
+Los originales siguen intactos en `design/landing/img`. Las versiones que usa la web están en
+`resources/images/landing`, a 480, 768 y 1152 px de ancho; el navegador elige una según la
+pantalla. Se generaron una sola vez con `sharp` (WebP, calidad 76 y 74 la mayor), que no queda
+como dependencia del proyecto. Si cambia una foto, se vuelven a generar sus tres versiones con
+el mismo nombre.
+
+Los originales miden 1152 px de ancho: en monitores grandes la portada se estira. La capa azul
+lo disimula, pero para ganar nitidez harían falta originales de unos 1920 px.
+
+### Carga de las fotos
+- La primera foto de la portada se pide de inmediato, antes que el JavaScript.
+- Las otras cinco del carrusel se piden de a una, tres segundos antes de su turno.
+- Las demás usan la carga diferida del navegador, que las pide al acercarse a ellas.
+
+### Cifras de la franja
+Salen de la base, en la gestión activa, y son las mismas del panel de administración
+(`App\Services\SchoolFigures`): estudiantes con inscripción activa, docentes activos y cursos.
+Los años se cuentan desde 1985 hasta la gestión activa. Una cifra en cero no se muestra.
+
+### Datos del colegio y noticias
+`school_profile` y `news_posts` siguen el modelo de datos aprobado. Los datos del colegio se
+siembran también en el servidor (`SchoolProfileSeeder`): sin ellos la portada responde 404. Las
+tres noticias del diseño son de ejemplo y solo se crean en local; donde no hay noticias, la
+sección lo dice. Se muestran las tres más recientes, la última primero, con la fecha completa.
+
+**Todavía no hay pantalla para editar noticias ni datos del colegio**: el brief no la asigna a
+ningún sprint, así que queda como pregunta para el dueño del proyecto.
+
+### Diferencias con el diseño
+- La barra superior se oscurece al bajar de la portada: al 55 % sobre las secciones blancas el
+  texto no llegaba al contraste de 4.5:1 que pide el brief. Por lo mismo, los rótulos de vidrio
+  sobre las fotos son algo más oscuros.
+- En pantallas de menos de 1120 px el menú se abre con un botón.
+- En pantallas táctiles, la foto de la franja de cifras se mueve con la página, como en el diseño.
+- Con una sesión abierta, los botones de ingreso dicen «Ir a mi panel».
+
+### Menos movimiento
+Con `prefers-reduced-motion: reduce` se detienen el carrusel, el globo, el anillo, las tarjetas,
+los fondos, los efectos con el mouse y el scroll, y el desplazamiento suave de los enlaces.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

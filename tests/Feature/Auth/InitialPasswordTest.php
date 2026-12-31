@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\Role;
 use App\Models\User;
+use Database\Seeders\SchoolProfileSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -26,6 +27,7 @@ class InitialPasswordTest extends TestCase
         $this->assertNotSame('Otro nombre', $user->refresh()->name);
 
         $this->getJson(route('two-factor.secret-key'))->assertForbidden();
+        $this->seed(SchoolProfileSeeder::class);
         $this->get(route('home'))->assertOk();
         $this->get(route('initial-password.edit'))->assertInertia(fn (Assert $page) => $page
             ->component('auth/initial-password')
