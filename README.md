@@ -55,6 +55,15 @@ La aplicación queda en <http://localhost:8080> y el correo de prueba (Mailpit) 
 El seeder crea los cuatro roles y la cuenta del **superadmin** con los valores `SUPERADMIN_*`
 de `.env` (usuario `director` si no se cambia). Repetirlo no modifica una cuenta ya creada.
 
+También carga la gestión 2027 con sus trimestres, la escala de notas y los 12 grados.
+
+Para trabajar con el colegio ficticio completo (642 estudiantes, 38 docentes y 24 cursos), define
+`DEMO_USERS_PASSWORD` en `.env` y ejecuta, **solo en local**:
+
+```bash
+docker compose exec app php artisan db:seed --class=DemoDataSeeder
+```
+
 Cómo comprobar que todo funciona y qué hacer si algo falla: `docs/entorno-local.md`.
 
 ## Comandos de uso diario
