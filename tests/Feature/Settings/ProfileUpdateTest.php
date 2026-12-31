@@ -40,7 +40,6 @@ class ProfileUpdateTest extends TestCase
 
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
-        $this->assertNull($user->email_verified_at);
     }
 
     public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in()
@@ -60,7 +59,7 @@ class ProfileUpdateTest extends TestCase
         $this->post(route('logout'));
 
         $this->post(route('login.store'), [
-            'email' => 'Test@Example.com',
+            'username' => 'Test@Example.com',
             'password' => 'password',
         ]);
 
@@ -86,57 +85,45 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect(route('profile.edit'));
     }
 
-    public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged()
+    public function test_email_is_optional()
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch(route('profile.update'), [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => 'Test User', 'email' => ''])
+            ->assertSessionHasNoErrors();
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
-
-        $this->assertNotNull($user->refresh()->email_verified_at);
+        $this->assertNull($user->refresh()->email);
     }
 
-    public function test_user_can_delete_their_account()
+    /**
+     * La eliminación de cuentas pasa por una solicitud que aprueba la administración
+     * (brief §5 y §6).
+     */
+    public function test_users_cannot_delete_their_own_account()
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->delete(route('profile.destroy'), [
-                'password' => 'password',
-            ]);
+        $this->actingAs($user)
+            ->delete('/settings/profile', ['password' => 'password'])
+            ->assertMethodNotAllowed();
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('home'));
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertNotSoftDeleted($user);
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account()
+    public function test_profile_update_ignores_account_fields()
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['username' => 'ana.quispe', 'must_change_password' => true]);
 
-        $response = $this
-            ->actingAs($user)
-            ->from(route('profile.edit'))
-            ->delete(route('profile.destroy'), [
-                'password' => 'wrong-password',
-            ]);
+        $this->actingAs($user)->patch(route('profile.update'), [
+            'name' => 'Ana Quispe',
+            'email' => $user->email,
+            'username' => 'director',
+            'must_change_password' => false,
+        ]);
 
-        $response
-            ->assertSessionHasErrors('password')
-            ->assertRedirect(route('profile.edit'));
-
-        $this->assertNotNull($user->fresh());
+        $user->refresh();
+        $this->assertSame('ana.quispe', $user->username);
+        $this->assertTrue($user->must_change_password);
     }
 }
