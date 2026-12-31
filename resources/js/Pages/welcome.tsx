@@ -1,48 +1,54 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import GlobeBackdrop from '@/components/globe-backdrop';
-import SchoolCrest from '@/components/school-crest';
-import { Button } from '@/components/ui/button';
+import { Head } from '@inertiajs/react';
+import About from '@/components/landing/about';
+import Contact from '@/components/landing/contact';
+import FiguresStrip from '@/components/landing/figures-strip';
+import Hero from '@/components/landing/hero';
+import Levels from '@/components/landing/levels';
+import News from '@/components/landing/news';
+import Platform from '@/components/landing/platform';
+import SchoolLife from '@/components/landing/school-life';
+import SiteHeader from '@/components/landing/site-header';
+import StudentLife from '@/components/landing/student-life';
 import { useTranslations } from '@/hooks/use-translations';
-import { dashboard, login } from '@/routes';
+import type { Figures, NewsItem, School } from '@/types';
 
-/** Portada provisional: la landing completa llega en la Fase 8 del Sprint 1. */
-export default function Welcome() {
+type Props = {
+    school: School;
+    year: number;
+    figures: Figures;
+    news: NewsItem[];
+};
+
+/** Landing pública (brief §11). El orden de las secciones es el del diseño aprobado. */
+export default function Welcome({ school, year, figures, news }: Props) {
     const { t } = useTranslations();
-    const { auth } = usePage().props;
 
     return (
-        <>
-            <Head title={t('home.title')} />
+        <div data-landing>
+            <Head title={t('landing.title')}>
+                <meta name="description" content={t('landing.description')} />
+            </Head>
 
-            <main className="relative flex min-h-svh flex-col items-start justify-center gap-6 overflow-hidden bg-navy p-6 text-white sm:p-12">
-                <GlobeBackdrop />
+            <a
+                href="#contenido"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-60 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:font-semibold"
+            >
+                {t('landing.skip')}
+            </a>
+            <SiteHeader name={school.name} />
 
-                <div className="relative flex items-center gap-3">
-                    <SchoolCrest className="size-14" />
-                    <div className="flex flex-col">
-                        <span className="font-heading text-xl font-bold">
-                            {t('school.name')}
-                        </span>
-                        <span className="text-sm text-[#C3D0DD]">
-                            {t('school.place')}
-                        </span>
-                    </div>
-                </div>
-                <h1 className="relative max-w-2xl text-4xl leading-[1.05] font-bold tracking-[-0.02em] sm:text-6xl">
-                    {t('school.motto')}
-                </h1>
-                <p className="relative max-w-md text-[17px] leading-relaxed text-[#C3D0DD]">
-                    {t('home.description')}
-                </p>
-                <Button size="lg" className="relative" asChild>
-                    <Link href={auth.user ? dashboard() : login()}>
-                        {t(auth.user ? 'home.panel' : 'home.login')}
-                    </Link>
-                </Button>
-                <span className="relative text-[13px] text-[#9FB3C8]">
-                    {t('home.disclaimer')}
-                </span>
+            <main id="contenido">
+                <Hero school={school} />
+                <About school={school} />
+                <SchoolLife />
+                <FiguresStrip figures={figures} />
+                <Levels />
+                <StudentLife />
+                <Platform />
+                <News news={news} />
             </main>
-        </>
+
+            <Contact school={school} year={year} />
+        </div>
     );
 }
