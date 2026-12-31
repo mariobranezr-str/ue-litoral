@@ -105,7 +105,7 @@ Las reglas completas están en `CLAUDE.md`.
 | Sprint | Estado |
 |---|---|
 | Sprint 0 — brief, estructura, modelo de datos, entorno Docker | terminado |
-| Sprint 1 — landing, ingreso y roles, administración | en curso |
+| Sprint 1 — landing, ingreso y roles, administración | terminado |
 | Siguientes — docente, estudiante, pagos, IA, PWA y despliegue | pendiente |
 
 ---
