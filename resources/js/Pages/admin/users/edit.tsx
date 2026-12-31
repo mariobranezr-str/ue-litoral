@@ -2,6 +2,8 @@ import { Form, Link } from '@inertiajs/react';
 import AccountFields from '@/components/account-fields';
 import ConfirmAction from '@/components/confirm-action';
 import CredentialsDialog from '@/components/credentials-dialog';
+import EnrollmentSection from '@/components/enrollment-section';
+import type { StudentEnrollment } from '@/components/enrollment-section';
 import PanelPage from '@/components/panel-page';
 import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -15,7 +17,7 @@ import {
     twoFactor,
     update,
 } from '@/routes/admin/users';
-import type { Account } from '@/types';
+import type { Account, CourseOption } from '@/types';
 
 type Assignment = {
     id: number;
@@ -27,11 +29,18 @@ type Assignment = {
 export default function EditUser({
     account,
     assignments,
+    studentId,
+    enrollment,
+    courses,
     canResetTwoFactor,
 }: {
     account: Account;
     /** Solo para docentes. */
     assignments: Assignment[] | null;
+    /** Solo para estudiantes. */
+    studentId: number | null;
+    enrollment: StudentEnrollment | null;
+    courses: CourseOption[];
     canResetTwoFactor: boolean;
 }) {
     const { t } = useTranslations();
@@ -122,6 +131,15 @@ export default function EditUser({
                         />
                     </ConfirmAction>
                 </section>
+
+                {studentId !== null && (
+                    <EnrollmentSection
+                        studentId={studentId}
+                        studentName={name}
+                        enrollment={enrollment}
+                        courses={courses}
+                    />
+                )}
 
                 {assignments && (
                     <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -63,7 +64,7 @@ class Teacher extends Model
                 '%02d%s%s',
                 $item->course->gradeLevel->position,
                 $item->course->parallel,
-                $item->subject->name,
+                Str::ascii($item->subject->name),
             ))
             ->values();
     }

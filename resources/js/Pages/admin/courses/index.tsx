@@ -14,6 +14,8 @@ type Course = {
     name: string;
     level: Level;
     homeroom_teacher: string | null;
+    capacity: number | null;
+    students_count: number;
     subjects_count: number;
     unassigned_count: number;
 };
@@ -92,6 +94,18 @@ function CourseCard({ course }: { course: Course }) {
                     {t('courses.homeroom', { name: course.homeroom_teacher })}
                 </span>
             )}
+            <span className="text-sm text-muted-foreground">
+                {course.capacity !== null
+                    ? t('courses.students_of', {
+                          count: course.students_count,
+                          capacity: course.capacity,
+                      })
+                    : course.students_count === 1
+                      ? t('courses.students_count_one')
+                      : t('courses.students_count', {
+                            count: course.students_count,
+                        })}
+            </span>
             <span className="mt-auto flex flex-wrap gap-2 pt-1">
                 <Badge variant="neutral">
                     {count === 0

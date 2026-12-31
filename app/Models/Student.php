@@ -4,9 +4,11 @@ namespace App\Models;
 
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -40,6 +42,31 @@ class Student extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany<Enrollment, $this>
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function currentEnrollment(): ?Enrollment
+    {
+        return $this->enrollments()->where('school_year_id', SchoolYear::active()?->id)->with('course.gradeLevel')->first();
+    }
+
+    /**
+     * Estudiantes con cuenta activa que no tienen inscripción en la gestión activa.
+     *
+     * @return Builder<self>
+     */
+    public static function unenrolled(): Builder
+    {
+        return self::query()
+            ->whereHas('user', fn (Builder $query) => $query->where('is_active', true))
+            ->whereDoesntHave('enrollments', fn (Builder $query) => $query->where('school_year_id', SchoolYear::active()?->id));
     }
 
     /**

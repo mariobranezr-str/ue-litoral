@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import EnrollmentsTable from '@/components/enrollments-table';
 import PanelPage from '@/components/panel-page';
 import PanelSection from '@/components/panel-section';
 import StatTile from '@/components/stat-tile';
@@ -8,13 +9,16 @@ import {
     create as createCourse,
     index as courses,
 } from '@/routes/admin/courses';
+import { index as enrollmentsIndex } from '@/routes/admin/enrollments';
 import { create } from '@/routes/admin/users';
+import type { EnrollmentSummary } from '@/types';
 
 type Props = {
-    students: number;
+    students: number | null;
     teachers: number;
     courses: number | null;
     term: string | null;
+    enrollments: EnrollmentSummary[];
     canSeeRiskReport: boolean;
 };
 
@@ -23,6 +27,7 @@ export default function AdminDashboard({
     teachers,
     courses: courseCount,
     term,
+    enrollments,
     canSeeRiskReport,
 }: Props) {
     const { t } = useTranslations();
@@ -33,8 +38,14 @@ export default function AdminDashboard({
             subtitle={[t('school.year'), term].filter(Boolean).join(' · ')}
         >
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-                <StatTile label={t('admin_panel.students')} value={students} />
-                <StatTile label={t('admin_panel.teachers')} value={teachers} />
+                <StatTile
+                    label={t('admin_panel.students')}
+                    value={students || null}
+                />
+                <StatTile
+                    label={t('admin_panel.teachers')}
+                    value={teachers || null}
+                />
                 <StatTile
                     label={t('admin_panel.courses')}
                     value={courseCount || null}
@@ -89,7 +100,19 @@ export default function AdminDashboard({
             <PanelSection
                 title={t('admin_panel.enrollments')}
                 emptyText={t('admin_panel.enrollments_empty')}
-            />
+            >
+                {enrollments.length > 0 && (
+                    <>
+                        <EnrollmentsTable enrollments={enrollments} />
+                        <Link
+                            href={enrollmentsIndex()}
+                            className="flex min-h-11 items-center self-start font-semibold text-primary hover:underline"
+                        >
+                            {t('admin_panel.enrollments_all')}
+                        </Link>
+                    </>
+                )}
+            </PanelSection>
         </PanelPage>
     );
 }

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -77,6 +78,22 @@ class User extends Authenticatable implements PasskeyUser
     public function teacher(): HasOne
     {
         return $this->hasOne(Teacher::class);
+    }
+
+    /**
+     * Busca por nombre, usuario o código, sin distinguir mayúsculas ni tildes.
+     *
+     * @param  Builder<User>  $query
+     */
+    public static function search(Builder $query, string $search): void
+    {
+        $pattern = '%'.addcslashes(Str::ascii(trim($search)), '%_\\').'%';
+
+        $query->where(fn (Builder $query) => $query
+            ->whereRaw("translate(users.name, 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunAEIOUUN') ilike ?", [$pattern])
+            ->orWhereLike('username', $pattern)
+            ->orWhereHas('student', fn (Builder $query) => $query->whereLike('student_code', $pattern))
+            ->orWhereHas('teacher', fn (Builder $query) => $query->whereLike('employee_code', $pattern)));
     }
 
     /**

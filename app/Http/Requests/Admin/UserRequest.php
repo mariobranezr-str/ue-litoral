@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use App\Concerns\ProfileValidationRules;
 use App\Enums\Role;
+use App\Models\Course;
+use App\Models\SchoolYear;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -66,6 +68,8 @@ class UserRequest extends FormRequest
     {
         return match ($this->role()) {
             Role::Student => [
+                // Inscribe al crear la cuenta. Después se cambia desde la inscripción.
+                ...($account === null ? ['course_id' => ['nullable', 'integer', Rule::exists(Course::class, 'id')->where('school_year_id', SchoolYear::active()?->id)]] : []),
                 'email' => ['prohibited'],
                 'birth_date' => ['nullable', 'date_format:Y-m-d', 'after:1950-01-01', 'before:today'],
                 'guardian_name' => ['nullable', 'string', 'max:255'],

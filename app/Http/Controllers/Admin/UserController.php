@@ -6,13 +6,17 @@ use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
 use App\Models\CourseSubject;
+use App\Models\SchoolYear;
+use App\Models\Student;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Services\CourseService;
+use App\Services\EnrollmentService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -36,11 +40,12 @@ class UserController extends Controller
                 'name',
                 in_array($role, $roles, true) ? [$role->value] : array_column($roles, 'value'),
             ))
-            ->when($filters['search'] ?? null, $this->search(...))
+            ->when($filters['search'] ?? null, User::search(...))
             ->when($filters['status'] ?? null, fn (Builder $query, string $status) => match ($status) {
                 'active' => $query->where('is_active', true)->where('must_change_password', false),
                 'pending' => $query->where('is_active', true)->where('must_change_password', true),
                 'inactive' => $query->where('is_active', false),
+                'unenrolled' => $query->whereIn('id', Student::unenrolled()->select('user_id')),
                 default => $query,
             })
             ->orderBy('name')
@@ -60,7 +65,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request, CourseService $courses): Response
     {
         $roles = $request->user()->role()?->manageableRoles() ?? [];
         $role = Role::tryFrom((string) $request->string('role'));
@@ -68,22 +73,35 @@ class UserController extends Controller
         return Inertia::render('admin/users/create', [
             'roles' => $roles,
             'initialRole' => in_array($role, $roles, true) ? $role : Role::Student,
+            'courses' => $courses->options(SchoolYear::active()),
         ]);
     }
 
-    public function store(UserRequest $request, AccountService $accounts): RedirectResponse
+    public function store(UserRequest $request, AccountService $accounts, EnrollmentService $enrollments): RedirectResponse
     {
         /** @var Role $role */
         $role = $request->role();
-        [$user, $password] = $accounts->create($role, $request->validated());
+
+        // Si el curso está lleno, tampoco se crea la cuenta.
+        [$user, $password] = DB::transaction(function () use ($role, $request, $accounts, $enrollments) {
+            [$user, $password] = $accounts->create($role, $request->validated());
+
+            if ($request->filled('course_id') && $user->student) {
+                $enrollments->enroll($user->student, $request->integer('course_id'), $request->user());
+            }
+
+            return [$user, $password];
+        });
 
         Inertia::flash('credentials', ['name' => $user->name, 'username' => $user->username, 'password' => $password]);
 
         return to_route('admin.users.edit', $user);
     }
 
-    public function edit(User $user): Response
+    public function edit(User $user, CourseService $courses): Response
     {
+        $enrollment = $user->student?->currentEnrollment();
+
         return Inertia::render('admin/users/edit', [
             'account' => [
                 ...$this->summary($user),
@@ -100,6 +118,15 @@ class UserController extends Controller
                 'course' => $item->course->shortName(),
                 'subject' => $item->subject->name,
             ]),
+            'studentId' => $user->student?->id,
+            'enrollment' => $enrollment === null ? null : [
+                'id' => $enrollment->id,
+                'course_id' => $enrollment->course_id,
+                'status' => $enrollment->status,
+                'enrolled_on' => $enrollment->enrolled_on->format('d/m/Y'),
+                'credentials_delivered' => $enrollment->credentials_delivered_at !== null,
+            ],
+            'courses' => $user->student ? $courses->options(SchoolYear::active()) : [],
             'canResetTwoFactor' => Gate::allows('resetTwoFactor', $user)
                 && ($user->two_factor_secret !== null || $user->passkeys()->exists()),
         ]);
@@ -112,22 +139,6 @@ class UserController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.users.updated')]);
 
         return to_route('admin.users.edit', $user);
-    }
-
-    /**
-     * Busca por nombre, usuario o código, sin distinguir mayúsculas ni tildes.
-     *
-     * @param  Builder<User>  $query
-     */
-    private function search(Builder $query, string $search): void
-    {
-        $pattern = '%'.addcslashes(Str::ascii(trim($search)), '%_\\').'%';
-
-        $query->where(fn (Builder $query) => $query
-            ->whereRaw("translate(users.name, 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunAEIOUUN') ilike ?", [$pattern])
-            ->orWhereLike('username', $pattern)
-            ->orWhereHas('student', fn (Builder $query) => $query->whereLike('student_code', $pattern))
-            ->orWhereHas('teacher', fn (Builder $query) => $query->whereLike('employee_code', $pattern)));
     }
 
     /**
