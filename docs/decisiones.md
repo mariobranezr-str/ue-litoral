@@ -429,7 +429,8 @@ vacío hasta que existan sus tablas. El reporte de riesgo solo aparece para el s
 
 ### Un solo color de barra lateral
 El diseño de administración usa `#1E2833` y los otros `#0A1A2F`. Se usa `#0A1A2F` en todos, que es
-el que fija el brief (§11).
+el que fija el brief (§11). **Aceptado por el dueño del proyecto**
+para todos los paneles el 2026-12-31.
 
 ### Páginas de error
 Los errores 403 y 404 (y 500 y 503 en producción) usan el diseño del colegio y llevan de vuelta al
@@ -438,6 +439,47 @@ panel.
 ### Usuarios de ejemplo
 `DemoUserSeeder` crea una cuenta ficticia por rol, solo en local, con la contraseña de
 `DEMO_USERS_PASSWORD`. Entran sin cambiar la contraseña inicial, para llegar directo al panel.
+
+## 2026-12-31 · Sprint 1, Fase 5 — Usuarios
+
+### Las cuentas de ejemplo nunca llegan a producción
+`secretaria`, `luis.rocha` y `ana.quispe` se crean **solo en el entorno local** (y en las pruebas
+automáticas, que usan su propia base). Lo garantizan cuatro cosas:
+
+- `DemoUserSeeder` se detiene con un error si `APP_ENV` no es `local` ni `testing`, incluso con
+  `--force`.
+- Si `APP_ENV` falta, Laravel asume `production`, así que un servidor mal configurado también se
+  niega.
+- `DatabaseSeeder` no lo llama: `php artisan db:seed` nunca crea estas cuentas.
+- Una prueba automática simula producción y comprueba que no se crea ninguna.
+
+En el servidor, `APP_ENV` debe ser `production`: es lo que activa esta protección.
+
+### Quién gestiona a quién
+El superadmin gestiona administradores, docentes y estudiantes; la administración, solo docentes y
+estudiantes. Nadie gestiona al superadmin ni su propia cuenta desde «Usuarios», y cada quien ve en la
+lista solo las cuentas que puede gestionar. Lo aplica `UserPolicy` en cada ruta.
+
+### Doble factor
+Solo el superadmin lo restablece, tanto a administradores como a docentes. Quita también las
+passkeys.
+
+### Contraseña inicial
+Se genera al azar, sin caracteres que se confundan: 8 letras y números para estudiantes, 12 para el
+personal, en grupos de cuatro. Se muestra una sola vez. Para eso pasa un momento por la sesión, que
+se guarda en la base de datos; por eso las sesiones ahora se cifran (`config/session.php`).
+Restablecerla cierra las sesiones abiertas y anula los enlaces de recuperación pendientes.
+
+### Rol y borrado
+El rol se elige al crear la cuenta y no cambia, porque cada rol tiene su propio perfil. Las cuentas se
+desactivan, no se borran: la eliminación irá por solicitud aprobada (brief §5 y §6).
+
+### Códigos
+`EST-00012` y `DOC-00012` se generan con el número de la cuenta. No revelan datos personales.
+
+### Correo solo para el personal
+Los estudiantes no llevan correo, ni al crear la cuenta ni en «Mi cuenta», como indica el modelo de
+datos.
 
 ## Pendientes para la Fase 4
 
