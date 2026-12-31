@@ -160,13 +160,18 @@ return [
     'uuid' => 'El campo :attribute debe ser un UUID válido.',
 
     'attributes' => [
+        'birth_date' => 'fecha de nacimiento',
         'code' => 'código',
         'current_password' => 'contraseña actual',
         'email' => 'correo electrónico',
+        'guardian_name' => 'nombre del contacto familiar',
+        'guardian_phone' => 'teléfono del contacto familiar',
+        'hired_on' => 'fecha de ingreso',
         'name' => 'nombre',
         'password' => 'contraseña',
         'password_confirmation' => 'confirmación de la contraseña',
         'recovery_code' => 'código de recuperación',
+        'role' => 'rol',
         'username' => 'usuario',
     ],
 ];

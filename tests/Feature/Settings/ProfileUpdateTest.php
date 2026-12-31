@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -91,6 +92,20 @@ class ProfileUpdateTest extends TestCase
 
         $this->actingAs($user)
             ->patch(route('profile.update'), ['name' => 'Test User', 'email' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($user->refresh()->email);
+    }
+
+    public function test_students_cannot_add_an_email()
+    {
+        $user = User::factory()->withRole(Role::Student)->create(['email' => null]);
+
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => 'Test User', 'email' => 'test@example.com'])
+            ->assertSessionHasErrors('email');
+        $this->actingAs($user)
+            ->patch(route('profile.update'), ['name' => 'Test User'])
             ->assertSessionHasNoErrors();
 
         $this->assertNull($user->refresh()->email);

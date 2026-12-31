@@ -11,4 +11,6 @@ export type NavItem = {
     href: NonNullable<InertiaLinkProps['href']>;
     icon?: LucideIcon | null;
     isActive?: boolean;
+    /** Sigue marcado en las páginas que cuelgan de esta. */
+    hasSubpages?: boolean;
 };

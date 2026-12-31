@@ -25,6 +25,20 @@ enum Role: string
         };
     }
 
+    /**
+     * Roles cuyas cuentas puede crear y administrar.
+     *
+     * @return list<self>
+     */
+    public function manageableRoles(): array
+    {
+        return match ($this) {
+            self::Superadmin => [self::Administrator, self::Teacher, self::Student],
+            self::Administrator => [self::Teacher, self::Student],
+            self::Teacher, self::Student => [],
+        };
+    }
+
     public function isStaff(): bool
     {
         return $this !== self::Student;
