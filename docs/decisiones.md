@@ -520,6 +520,19 @@ Las escalas cualitativas (`grading_scale_bands`), la escala propia de una materi
 (`course_subjects.grading_scale_id`) y el cierre de trimestres se agregan cuando existan las notas que
 los usan. Abrir una gestión nueva (2028) tampoco está en esta fase.
 
+## 2026-12-31 · Fechas de los trimestres: solo de referencia
+
+Decisión del dueño del proyecto, al estilo de Moodle:
+
+- **Las fechas no bloquean nada.** Sirven para mostrar el trimestre en curso y para proponer o
+  clasificar el trimestre de notas y asistencia. Que una fecha pase no impide ninguna acción.
+- **Solo bloquea el cierre manual del director** (`terms.is_closed`). Un trimestre no se cierra solo,
+  y la administración no puede cerrarlo.
+
+Se aplica al construir notas y asistencia. El cierre deberá comprobarse en el servidor, en cada acción
+que cambie notas o asistencia de ese trimestre, y ninguna de esas comprobaciones podrá usar
+`starts_on` ni `ends_on`.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
