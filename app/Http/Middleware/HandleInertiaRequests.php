@@ -45,4 +45,17 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
+
+    /**
+     * Textos de la interfaz: viajan en la primera visita y el navegador los conserva.
+     *
+     * @return array<string, callable>
+     */
+    public function shareOnce(Request $request): array
+    {
+        return [
+            ...parent::shareOnce($request),
+            'translations' => fn () => trans('ui'),
+        ];
+    }
 }

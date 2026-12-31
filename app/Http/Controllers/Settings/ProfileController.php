@@ -25,7 +25,7 @@ class ProfileController extends Controller
     {
         $request->user()->update($request->validated());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.profile.updated')]);
 
         return to_route('profile.edit');
     }

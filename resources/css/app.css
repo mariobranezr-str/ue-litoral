@@ -5,17 +5,33 @@
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+/* El modo oscuro queda para después del Sprint 1: nada activa la clase .dark. */
 @custom-variant dark (&:is(.dark *));
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-heading: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
 
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    /* Brief §11: 12 px en botones e inputs, 20-24 en tarjetas, 28 en bloques. */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1.25rem;
+    --radius-xl: 1.5rem;
+    --radius-2xl: 1.75rem;
+
+    --color-navy: #0a1a2f;
+    --color-turquoise: #1bc5c9;
+    --color-turquoise-text: #0b7f86;
+    --color-turquoise-light: #8fe6e8;
+
+    --color-success: #d9f5f6;
+    --color-success-foreground: #0a5e63;
+    --color-warning: #fff4e0;
+    --color-warning-foreground: #6b4a06;
+    --color-neutral-badge: #e6eaee;
+    --color-neutral-badge-foreground: #1e2833;
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
@@ -28,6 +44,7 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --color-primary-hover: var(--primary-hover);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -62,74 +79,39 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #f4f6f8;
+    --foreground: #1e2833;
+    --card: #ffffff;
+    --card-foreground: #1e2833;
+    --popover: #ffffff;
+    --popover-foreground: #1e2833;
+    --primary: #1f5bd8;
+    --primary-foreground: #ffffff;
+    --primary-hover: #163f99;
+    --secondary: #e6eaee;
+    --secondary-foreground: #1e2833;
+    --muted: #eef1f4;
+    --muted-foreground: #4a5563;
+    --accent: #e3ecfc;
+    --accent-foreground: #163f99;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --border: #dde2e8;
+    --input: #c5cdd6;
+    --ring: #1bc5c9;
+    --chart-1: #1f5bd8;
+    --chart-2: #1bc5c9;
+    --chart-3: #0a1a2f;
+    --chart-4: #0b7f86;
+    --chart-5: #163f99;
+    --sidebar: #0a1a2f;
+    --sidebar-foreground: #d6e0ea;
+    --sidebar-primary: #1f5bd8;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #12294a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #2b4a70;
+    --sidebar-ring: #1bc5c9;
 }
 
 @layer base {
@@ -139,5 +121,11 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-heading;
     }
 }
