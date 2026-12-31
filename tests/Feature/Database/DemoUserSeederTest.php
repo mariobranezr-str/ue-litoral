@@ -3,6 +3,8 @@
 namespace Tests\Feature\Database;
 
 use App\Enums\Role;
+use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use Database\Seeders\DemoUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,6 +26,8 @@ class DemoUserSeederTest extends TestCase
 
         $this->assertSame(3, User::count());
         $this->assertSame($hash, User::where('username', 'ana.quispe')->value('password'));
+        $this->assertSame(1, Student::count());
+        $this->assertSame(1, Teacher::count());
         $this->assertSame(Role::Teacher, User::where('username', 'luis.rocha')->sole()->role());
     }
 
@@ -41,7 +45,7 @@ class DemoUserSeederTest extends TestCase
         $this->app['env'] = 'production';
 
         try {
-            (new DemoUserSeeder)->run();
+            $this->app->make(DemoUserSeeder::class)->run();
             $this->fail('Debió negarse.');
         } catch (RuntimeException) {
             $this->assertSame(0, User::count());

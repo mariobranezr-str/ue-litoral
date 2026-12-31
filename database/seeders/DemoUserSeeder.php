@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Services\AccountService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -18,6 +19,8 @@ class DemoUserSeeder extends Seeder
         ['luis.rocha', 'Luis Rocha', Role::Teacher],
         ['ana.quispe', 'Ana Quispe', Role::Student],
     ];
+
+    public function __construct(private readonly AccountService $accounts) {}
 
     public function run(): void
     {
@@ -37,15 +40,17 @@ class DemoUserSeeder extends Seeder
         $this->call(RoleSeeder::class);
 
         foreach (self::ACCOUNTS as [$username, $name, $role]) {
-            if (User::withTrashed()->where('username', $username)->exists()) {
-                continue;
-            }
-
             DB::transaction(function () use ($username, $name, $role, $password) {
-                $user = User::create(['name' => $name, 'username' => $username, 'password' => $password]);
-                // Entran directo a su panel; el cambio inicial se prueba con el director.
-                $user->forceFill(['must_change_password' => false])->save();
-                $user->assignRole($role);
+                $user = User::withTrashed()->where('username', $username)->first();
+
+                if ($user === null) {
+                    $user = User::create(['name' => $name, 'username' => $username, 'password' => $password]);
+                    // Entran directo a su panel; el cambio inicial se prueba con el director.
+                    $user->forceFill(['must_change_password' => false])->save();
+                    $user->assignRole($role);
+                }
+
+                $this->accounts->saveProfile($user);
             });
         }
     }
