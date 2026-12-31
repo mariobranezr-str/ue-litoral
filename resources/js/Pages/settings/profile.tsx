@@ -7,25 +7,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/profile';
 import type { Auth } from '@/types';
+import { useTranslations } from '@/hooks/use-translations';
 
 type PageProps = {
     auth: Auth;
 };
 
 export default function Profile() {
+    const { t } = useTranslations();
+
     const { auth } = usePage<PageProps>().props;
 
     return (
         <>
-            <Head title="Profile settings" />
+            <Head title={t('profile.page_title')} />
 
-            <h1 className="sr-only">Profile settings</h1>
+            <h1 className="sr-only">{t('profile.page_title')}</h1>
 
             <div className="space-y-6">
                 <Heading
                     variant="small"
-                    title="Profile"
-                    description="Update your name and email address"
+                    title={t('profile.title')}
+                    description={t('profile.description')}
                 />
 
                 <Form
@@ -38,41 +41,57 @@ export default function Profile() {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="username">
+                                    {t('profile.username')}
+                                </Label>
+
+                                <Input
+                                    id="username"
+                                    value={auth.user.username}
+                                    readOnly
+                                    className="bg-muted text-muted-foreground"
+                                    aria-describedby="username-help"
+                                />
+
+                                <p
+                                    id="username-help"
+                                    className="text-[13px] text-muted-foreground"
+                                >
+                                    {t('profile.username_help')}
+                                </p>
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">
+                                    {t('profile.name')}
+                                </Label>
 
                                 <Input
                                     id="name"
-                                    className="mt-1 block w-full"
                                     defaultValue={auth.user.name}
                                     name="name"
                                     required
                                     autoComplete="name"
-                                    placeholder="Full name"
                                 />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
+                                <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('profile.email')}
+                                </Label>
 
                                 <Input
                                     id="email"
                                     type="email"
-                                    className="mt-1 block w-full"
                                     defaultValue={auth.user.email ?? ''}
                                     name="email"
                                     autoComplete="email"
-                                    placeholder="Email address"
+                                    placeholder={t('profile.email_placeholder')}
                                 />
 
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.email}
-                                />
+                                <InputError message={errors.email} />
                             </div>
 
                             <div className="flex items-center gap-4">
@@ -80,7 +99,7 @@ export default function Profile() {
                                     disabled={processing}
                                     data-test="update-profile-button"
                                 >
-                                    Save
+                                    {t('common.save')}
                                 </Button>
                             </div>
                         </>
@@ -94,7 +113,7 @@ export default function Profile() {
 Profile.layout = {
     breadcrumbs: [
         {
-            title: 'Profile settings',
+            title: 'settings.profile',
             href: edit(),
         },
     ],

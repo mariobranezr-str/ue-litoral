@@ -1,38 +1,41 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
 import InputError from '@/components/input-error';
+import StatusMessage from '@/components/status-message';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
+import { useTranslations } from '@/hooks/use-translations';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const { t } = useTranslations();
+
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title={t('forgot_password.title')} />
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            <StatusMessage message={status} />
 
             <div className="space-y-6">
                 <Form {...email.form()}>
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">
+                                    {t('forgot_password.email')}
+                                </Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     name="email"
-                                    autoComplete="off"
+                                    autoComplete="email"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder={t(
+                                        'forgot_password.email_placeholder',
+                                    )}
                                 />
 
                                 <InputError message={errors.email} />
@@ -44,26 +47,30 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
                                 >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    Email password reset link
+                                    {processing && <Spinner />}
+                                    {t('forgot_password.submit')}
                                 </Button>
                             </div>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
-                </div>
+                <p className="rounded-md bg-muted px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground">
+                    {t('forgot_password.help')}
+                </p>
+
+                <TextLink
+                    href={login()}
+                    className="flex min-h-11 items-center justify-center text-sm"
+                >
+                    {t('forgot_password.back_to_login')}
+                </TextLink>
             </div>
         </>
     );
 }
 
 ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
+    title: 'forgot_password.title',
+    description: 'forgot_password.description',
 };

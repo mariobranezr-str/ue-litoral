@@ -12,9 +12,10 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                // Bunny sirve las mismas familias de Google Fonts; el build las
+                // copia al proyecto y el navegador no consulta a terceros.
+                bunny('Inter', { weights: [400, 500, 600, 700] }),
+                bunny('Space Grotesk', { weights: [500, 600, 700] }),
             ],
         }),
         inertia(),

@@ -6,15 +6,18 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Spinner } from '@/components/ui/spinner';
+import { translatePasskeyError } from '@/lib/passkey-errors';
+import { useTranslations } from '@/hooks/use-translations';
 
 type Props = {
     routes?: {
         options: UrlMethodPair;
         submit: UrlMethodPair;
     };
-    label?: string;
-    loadingLabel?: string;
-    separator?: string;
+    label: string;
+    loadingLabel: string;
+    separator: string;
+    separatorPosition?: 'above' | 'below';
 };
 
 export default function PasskeyVerify({
@@ -22,7 +25,10 @@ export default function PasskeyVerify({
     label,
     loadingLabel,
     separator,
-}: Props = {}) {
+    separatorPosition = 'below',
+}: Props) {
+    const { t } = useTranslations();
+
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {
@@ -39,8 +45,18 @@ export default function PasskeyVerify({
         return null;
     }
 
+    const divider = (
+        <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
+            <Separator className="flex-1" />
+            <span>{separator}</span>
+            <Separator className="flex-1" />
+        </div>
+    );
+
     return (
         <>
+            {separatorPosition === 'above' && divider}
+
             <div className="grid gap-2">
                 <Button
                     type="button"
@@ -49,26 +65,18 @@ export default function PasskeyVerify({
                     onClick={verify}
                     disabled={isLoading}
                 >
-                    {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
-                    {isLoading
-                        ? (loadingLabel ?? 'Authenticating...')
-                        : (label ?? 'Sign in with a passkey')}
+                    {isLoading ? <Spinner /> : <KeyRound aria-hidden="true" />}
+                    {isLoading ? loadingLabel : label}
                 </Button>
                 {error && (
-                    <InputError message={error} className="text-center" />
+                    <InputError
+                        message={translatePasskeyError(error, t)}
+                        className="text-center"
+                    />
                 )}
             </div>
 
-            <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                    <Separator className="w-full" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
-                        {separator ?? 'Or continue with your username'}
-                    </span>
-                </div>
-            </div>
+            {separatorPosition === 'below' && divider}
         </>
     );
 }
