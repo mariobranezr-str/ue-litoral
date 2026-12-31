@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Settings;
 
 use App\Concerns\ProfileValidationRules;
+use App\Enums\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -28,6 +29,11 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        // El correo es solo del personal: de los estudiantes se guarda el mínimo de datos.
+        if ($this->user()->role() === Role::Student) {
+            return ['name' => $this->nameRules(), 'email' => ['prohibited']];
+        }
+
         return $this->profileRules($this->user()->id);
     }
 }

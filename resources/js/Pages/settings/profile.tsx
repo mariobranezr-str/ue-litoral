@@ -77,22 +77,26 @@ export default function Profile() {
                                 <InputError message={errors.name} />
                             </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="email">
-                                    {t('profile.email')}
-                                </Label>
+                            {auth.role !== 'student' && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="email">
+                                        {t('profile.email')}
+                                    </Label>
 
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    defaultValue={auth.user.email ?? ''}
-                                    name="email"
-                                    autoComplete="email"
-                                    placeholder={t('profile.email_placeholder')}
-                                />
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        defaultValue={auth.user.email ?? ''}
+                                        name="email"
+                                        autoComplete="email"
+                                        placeholder={t(
+                                            'profile.email_placeholder',
+                                        )}
+                                    />
 
-                                <InputError message={errors.email} />
-                            </div>
+                                    <InputError message={errors.email} />
+                                </div>
+                            )}
 
                             <div className="flex items-center gap-4">
                                 <Button
