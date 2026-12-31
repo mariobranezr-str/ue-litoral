@@ -352,8 +352,14 @@ decisión pendiente del dueño del proyecto. Si algo falla, no mergea y avisa.
 *Motivo:* lo pidió el dueño del proyecto para avanzar más rápido en el MVP. Después vuelve la
 regla original: él revisa y mergea. El detalle está en `CLAUDE.md` (§3 y §7).
 
-*Pendiente:* `BRIEF.md` (§14) sigue diciendo que los merges los hace el dueño del proyecto. No
-se toca sin su visto bueno; mientras dure el MVP manda esta entrada.
+`BRIEF.md` (§14) se actualizó con la misma regla, con el visto bueno del dueño del proyecto.
+
+### Protección de `main`
+La regla acordada: pull request obligatorio, sin aprobaciones requeridas y sin force push.
+
+*Verificado con `gh` el 2026-12-30:* GitHub **todavía no la aplica**. No hay regla de protección
+ni ruleset, y `main` figura con `protected: false`. Hasta que se active, se cumple solo por
+disciplina.
 
 ## 2026-12-30 · Sprint 1, Fase 2 — Diseño base y español
 

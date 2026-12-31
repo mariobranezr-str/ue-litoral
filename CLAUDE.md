@@ -20,7 +20,8 @@ se copian tal cual.
 
 ## 3. Git
 
-- Rama `main` protegida. Una rama por función: `feature/<sprint>-<tema>`.
+- Los cambios llegan a `main` **solo por pull request**, sin aprobaciones requeridas y sin
+  force push. Una rama por función: `feature/<sprint>-<tema>`.
   Ejemplo: `feature/sprint0-modelo-datos`.
 - **Merges, solo durante el MVP** (hasta el tag `v1.0.0`): al terminar cada fase, Claude Code
   hace push, abre el pull request y lo mergea con `gh pr merge --merge --delete-branch`,
