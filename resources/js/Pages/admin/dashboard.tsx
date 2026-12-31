@@ -4,27 +4,41 @@ import PanelSection from '@/components/panel-section';
 import StatTile from '@/components/stat-tile';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
+import {
+    create as createCourse,
+    index as courses,
+} from '@/routes/admin/courses';
 import { create } from '@/routes/admin/users';
 
 type Props = {
     students: number;
     teachers: number;
+    courses: number | null;
+    term: string | null;
     canSeeRiskReport: boolean;
 };
 
 export default function AdminDashboard({
     students,
     teachers,
+    courses: courseCount,
+    term,
     canSeeRiskReport,
 }: Props) {
     const { t } = useTranslations();
 
     return (
-        <PanelPage heading={t('admin_panel.title')} subtitle={t('school.year')}>
+        <PanelPage
+            heading={t('admin_panel.title')}
+            subtitle={[t('school.year'), term].filter(Boolean).join(' · ')}
+        >
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 <StatTile label={t('admin_panel.students')} value={students} />
                 <StatTile label={t('admin_panel.teachers')} value={teachers} />
-                <StatTile label={t('admin_panel.courses')} />
+                <StatTile
+                    label={t('admin_panel.courses')}
+                    value={courseCount || null}
+                />
                 <StatTile label={t('admin_panel.fees')} />
             </div>
 
@@ -41,6 +55,16 @@ export default function AdminDashboard({
                     href={create({ query: { role: 'teacher' } })}
                     title={t('admin_panel.add_teacher')}
                     text={t('admin_panel.add_teacher_text')}
+                />
+                <QuickAction
+                    href={createCourse()}
+                    title={t('admin_panel.add_course')}
+                    text={t('admin_panel.add_course_text')}
+                />
+                <QuickAction
+                    href={courses()}
+                    title={t('admin_panel.assign_teacher')}
+                    text={t('admin_panel.assign_teacher_text')}
                 />
             </nav>
 
@@ -75,7 +99,7 @@ function QuickAction({
     title,
     text,
 }: {
-    href: ReturnType<typeof create>;
+    href: ReturnType<typeof create | typeof courses>;
     title: string;
     text: string;
 }) {

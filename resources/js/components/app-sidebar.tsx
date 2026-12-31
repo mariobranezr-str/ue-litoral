@@ -1,5 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { LayoutGrid, Users } from 'lucide-react';
+import {
+    BookOpen,
+    CalendarRange,
+    LayoutGrid,
+    School,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -14,6 +20,9 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as coursesIndex } from '@/routes/admin/courses';
+import { edit as schoolYear } from '@/routes/admin/school-year';
+import { index as subjectsIndex } from '@/routes/admin/subjects';
 import { index as usersIndex } from '@/routes/admin/users';
 import { dashboard as studentDashboard } from '@/routes/student';
 import { dashboard as teacherDashboard } from '@/routes/teacher';
@@ -25,20 +34,31 @@ const home = (href: NavItem['href']): NavItem => ({
     icon: LayoutGrid,
 });
 
-const users: NavItem = {
-    title: 'nav.users',
-    href: usersIndex(),
-    icon: Users,
-    hasSubpages: true,
-};
+const administration: NavItem[] = [
+    home(adminDashboard()),
+    {
+        title: 'nav.users',
+        href: usersIndex(),
+        icon: Users,
+        hasSubpages: true,
+    },
+    {
+        title: 'nav.courses',
+        href: coursesIndex(),
+        icon: School,
+        hasSubpages: true,
+    },
+    { title: 'nav.subjects', href: subjectsIndex(), icon: BookOpen },
+    { title: 'nav.school_year', href: schoolYear(), icon: CalendarRange },
+];
 
 /**
  * Menú de cada rol. Solo lleva secciones que ya funcionan: cada fase agrega las suyas.
  * Es comodidad, no seguridad: el permiso lo aplica el servidor en routes/web.php.
  */
 const navItems: Record<Role, NavItem[]> = {
-    superadmin: [home(adminDashboard()), users],
-    administrator: [home(adminDashboard()), users],
+    superadmin: administration,
+    administrator: administration,
     teacher: [home(teacherDashboard())],
     student: [home(studentDashboard())],
 };

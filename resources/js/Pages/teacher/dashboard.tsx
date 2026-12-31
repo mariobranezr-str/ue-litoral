@@ -2,10 +2,20 @@ import { usePage } from '@inertiajs/react';
 import PanelPage from '@/components/panel-page';
 import PanelSection from '@/components/panel-section';
 import StatTile from '@/components/stat-tile';
+import SubjectDot from '@/components/subject-dot';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/teacher';
+import type { SubjectColor } from '@/types';
 
-export default function TeacherDashboard() {
+type Course = {
+    id: number;
+    subject: string;
+    color: SubjectColor;
+    course: string;
+    weekly_hours: number;
+};
+
+export default function TeacherDashboard({ courses }: { courses: Course[] }) {
     const { t } = useTranslations();
     const { auth } = usePage().props;
 
@@ -24,7 +34,31 @@ export default function TeacherDashboard() {
             <PanelSection
                 title={t('teacher_panel.courses')}
                 emptyText={t('teacher_panel.courses_empty')}
-            />
+            >
+                {courses.length > 0 && (
+                    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        {courses.map((course) => (
+                            <li
+                                key={course.id}
+                                className="flex flex-col gap-1 rounded-lg border p-5"
+                            >
+                                <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                                    <SubjectDot color={course.color} />
+                                    {course.subject}
+                                </span>
+                                <span className="font-heading text-xl font-bold">
+                                    {course.course}
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    {t('teacher_panel.weekly_hours', {
+                                        hours: course.weekly_hours,
+                                    })}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </PanelSection>
 
             <div className="grid items-start gap-6 lg:grid-cols-5">
                 <PanelSection

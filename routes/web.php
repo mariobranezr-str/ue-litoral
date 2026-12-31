@@ -5,6 +5,9 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Teacher;
+use App\Models\Course;
+use App\Models\SchoolYear;
+use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\RoleMiddleware;
@@ -19,6 +22,28 @@ Route::middleware('auth')->group(function () {
         ->middleware(RoleMiddleware::using([Role::Superadmin, Role::Administrator]))
         ->group(function () {
             Route::get('/', Admin\DashboardController::class)->name('dashboard');
+
+            Route::controller(Admin\SchoolYearController::class)->prefix('school-year')->name('school-year.')->group(function () {
+                Route::get('/', 'edit')->can('viewAny', SchoolYear::class)->name('edit');
+                Route::put('/', 'update')->can('update', SchoolYear::class)->name('update');
+                Route::put('grading-scale', 'updateGradingScale')->can('updateGradingScale', SchoolYear::class)->name('grading-scale');
+            });
+
+            Route::controller(Admin\SubjectController::class)->prefix('subjects')->name('subjects.')->group(function () {
+                Route::get('/', 'index')->can('viewAny', Subject::class)->name('index');
+                Route::post('/', 'store')->can('create', Subject::class)->name('store');
+                Route::put('{subject}', 'update')->can('update', 'subject')->name('update');
+            });
+
+            Route::controller(Admin\CourseController::class)->prefix('courses')->name('courses.')->group(function () {
+                Route::get('/', 'index')->can('viewAny', Course::class)->name('index');
+                Route::get('create', 'create')->can('create', Course::class)->name('create');
+                Route::post('/', 'store')->can('create', Course::class)->name('store');
+                Route::get('{course}/edit', 'edit')->can('update', 'course')->name('edit');
+                Route::put('{course}', 'update')->can('update', 'course')->name('update');
+                Route::put('{course}/subjects', 'updateSubjects')->can('update', 'course')->name('subjects');
+                Route::delete('{course}', 'destroy')->can('delete', 'course')->name('destroy');
+            });
 
             Route::prefix('users')->name('users.')->group(function () {
                 Route::get('/', [Admin\UserController::class, 'index'])->can('viewAny', User::class)->name('index');
