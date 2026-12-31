@@ -8,6 +8,7 @@ use App\Enums\SubjectColor;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\GradeLevel;
+use App\Models\NewsPost;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\Subject;
@@ -57,6 +58,12 @@ class DemoDataSeeder extends Seeder
         ['Valeria Huanca', Level::Secondary, 1, 'A', true],
     ];
 
+    private const NEWS = [
+        ['2027-02-01', 'Estrenamos nuestra plataforma educativa', 'Estudiantes y docentes ya pueden revisar notas, tareas y horarios desde el celular.'],
+        ['2027-03-23', 'Acto por el Día del Mar', 'La banda y la escolta encabezaron el acto cívico en el patio del colegio.'],
+        ['2027-04-05', 'Campeonato interno de fútsal', 'Los cursos de secundaria se enfrentan en la cancha polifuncional durante todo el mes.'],
+    ];
+
     private const FIRST_NAMES = [
         'Adriana', 'Alejandro', 'Andrea', 'Ariel', 'Belén', 'Camila', 'Carlos', 'Carla', 'Cristian', 'Daniela',
         'David', 'Elena', 'Emilio', 'Erika', 'Fabiola', 'Fernando', 'Gabriel', 'Gabriela', 'Hugo', 'Isabel',
@@ -81,7 +88,7 @@ class DemoDataSeeder extends Seeder
     public function run(): void
     {
         // Se niega a correr fuera de local antes de crear nada.
-        $this->call([DemoUserSeeder::class, SchoolYear2027Seeder::class]);
+        $this->call([DemoUserSeeder::class, SchoolYear2027Seeder::class, SchoolProfileSeeder::class]);
 
         // Una sola vez: cifrar 680 contraseñas por separado tardaría varios minutos.
         $this->password = Hash::make((string) config('school.demo_password'));
@@ -92,7 +99,27 @@ class DemoDataSeeder extends Seeder
             $courses = $this->courses(SchoolYear::activeOrFail());
             $this->assignTeachers($courses);
             $this->enrollStudents($courses);
+            $this->news();
         });
+    }
+
+    /**
+     * Las tres noticias del diseño de la landing.
+     */
+    private function news(): void
+    {
+        $author = User::query()->where('username', 'secretaria')->sole();
+
+        foreach (self::NEWS as [$date, $title, $excerpt]) {
+            NewsPost::withTrashed()->firstOrCreate(['slug' => Str::slug($title)], [
+                'title' => $title,
+                'excerpt' => $excerpt,
+                'body' => $excerpt,
+                'published_at' => $date,
+                'is_published' => true,
+                'author_id' => $author->id,
+            ]);
+        }
     }
 
     /**
