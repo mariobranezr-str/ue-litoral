@@ -12,9 +12,15 @@ type Props = {
     token: string;
     email: string;
     passwordRules: string;
+    minimumLength: number;
 };
 
-export default function ResetPassword({ token, email, passwordRules }: Props) {
+export default function ResetPassword({
+    token,
+    email,
+    passwordRules,
+    minimumLength,
+}: Props) {
     const { t } = useTranslations();
 
     return (
@@ -55,6 +61,11 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                 placeholder="••••••••"
                                 passwordrules={passwordRules}
                             />
+                            <p className="text-[13px] text-muted-foreground">
+                                {t('security.password_help', {
+                                    min: minimumLength,
+                                })}
+                            </p>
                             <InputError message={errors.password} />
                         </div>
 

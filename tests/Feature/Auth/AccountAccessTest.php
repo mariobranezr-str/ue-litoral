@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -70,15 +71,16 @@ class AccountAccessTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_passkeys_only_let_active_accounts_in(): void
+    public function test_passkeys_only_let_active_staff_in(): void
     {
         $allows = fn (?User $user): bool => Passkeys::allowsLogin(
             new Request,
             (new Passkey)->setRelation('user', $user),
         );
 
-        $this->assertTrue($allows(User::factory()->make()));
-        $this->assertFalse($allows(User::factory()->inactive()->make()));
+        $this->assertTrue($allows(User::factory()->withRole(Role::Teacher)->create()));
+        $this->assertFalse($allows(User::factory()->withRole(Role::Teacher)->inactive()->create()));
+        $this->assertFalse($allows(User::factory()->withRole(Role::Student)->create()));
         $this->assertFalse($allows(null));
     }
 

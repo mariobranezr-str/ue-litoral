@@ -352,8 +352,14 @@ decisión pendiente del dueño del proyecto. Si algo falla, no mergea y avisa.
 *Motivo:* lo pidió el dueño del proyecto para avanzar más rápido en el MVP. Después vuelve la
 regla original: él revisa y mergea. El detalle está en `CLAUDE.md` (§3 y §7).
 
-*Pendiente:* `BRIEF.md` (§14) sigue diciendo que los merges los hace el dueño del proyecto. No
-se toca sin su visto bueno; mientras dure el MVP manda esta entrada.
+`BRIEF.md` (§14) se actualizó con la misma regla, con el visto bueno del dueño del proyecto.
+
+### Protección de `main`
+La regla acordada: pull request obligatorio, sin aprobaciones requeridas y sin force push.
+
+*Verificado con `gh` el 2026-12-30:* GitHub **todavía no la aplica**. No hay regla de protección
+ni ruleset, y `main` figura con `protected: false`. Hasta que se active, se cumple solo por
+disciplina.
 
 ## 2026-12-30 · Sprint 1, Fase 2 — Diseño base y español
 
@@ -380,6 +386,30 @@ sin desplazarse.
 ### Portada provisional
 `/` muestra escudo, lema y botón «Ingresar» en lugar de la página de Laravel, hasta la landing
 (Fase 8).
+
+## 2026-12-30 · Sprint 1, Fase 3 — Seguridad del acceso
+
+### Cambio de la contraseña inicial
+Con `must_change_password` la cuenta solo puede cambiarla, salir o ver la portada; lo impone un
+middleware en todas las rutas. La nueva no puede repetir la anterior ni contener el nombre de
+usuario. Cambiar la contraseña cierra las sesiones abiertas en otros dispositivos.
+
+### Reglas de contraseña
+12 caracteres para el personal y 8 para estudiantes, iguales en local y en producción. Se quita la
+exigencia del kit de mayúsculas, números y símbolos en producción: en estudiantes acaba en claves
+anotadas en papel. En producción se rechazan, además, las aparecidas en filtraciones.
+
+### Doble factor y passkeys
+Los permisos de cada rol están en `App\Enums\Role` y se aplican en el servidor, no solo ocultando
+botones. La administración no puede usar nada hasta activarlo, ni desactivarlo después. Una passkey
+entra sin pedir el código porque ya exige huella, rostro o PIN además del dispositivo.
+
+### Recuperación
+- El correo solo sale para personal activo, pero la respuesta es igual para cualquier dirección:
+  así nadie averigua qué correos están registrados.
+- `php artisan account:reset-two-factor <usuario>` quita el doble factor y las passkeys, que
+  podrían estar en el celular perdido. Es la salida del superadmin. El botón para que el superadmin
+  lo haga con un administrador llega con la pantalla de usuarios (Fase 5) y usará la misma acción.
 
 ## Pendientes para la Fase 4
 

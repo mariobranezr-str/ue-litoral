@@ -182,9 +182,19 @@ Todas las animaciones se detienen con `prefers-reduced-motion: reduce`.
 
 ## 14. Flujo de trabajo
 - Metodología: SCRUM, por sprints
-- Git: rama `main` protegida, una rama por función (`feature/...`), commits pequeños,
-  pull requests y merges manuales hechos por el dueño del proyecto
-- Claude Code trabaja por fases y se detiene al final de cada una para revisión
+- Git: los cambios llegan a `main` solo por pull request (sin aprobaciones requeridas y sin
+  force push), una rama por función (`feature/...`) y commits pequeños
+- Merges, solo durante el MVP (hasta el tag `v1.0.0`): al terminar cada fase, Claude Code hace
+  push, abre el pull request y lo mergea, solo si se cumple todo esto:
+  1. Pasan todas las pruebas y los análisis de PHP y TypeScript
+  2. El pull request no incluye `.env` ni ningún secreto
+  3. No hay conflictos con `main`
+  4. La fase no necesita una decisión pendiente del dueño del proyecto
+
+  Si algo falla, no mergea: se detiene y avisa
+- Después del MVP, los merges vuelven a ser manuales y los hace el dueño del proyecto
+- Claude Code trabaja por fases y entrega un resumen al final de cada una. Después del MVP
+  vuelve a detenerse para revisión
 
 ## 15. Pendientes
 - Confirmar el stack de la sección 12

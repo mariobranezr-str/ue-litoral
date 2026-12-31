@@ -2,10 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role as RoleModel;
 
 /**
  * @extends Factory<User>
@@ -36,6 +38,22 @@ class UserFactory extends Factory
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ];
+    }
+
+    public function withRole(Role $role): static
+    {
+        return $this->afterCreating(function (User $user) use ($role) {
+            RoleModel::findOrCreate($role->value);
+            $user->assignRole($role);
+        });
+    }
+
+    /**
+     * Cuenta que todavía usa la contraseña que le entregó el colegio.
+     */
+    public function withInitialPassword(): static
+    {
+        return $this->state(['must_change_password' => true]);
     }
 
     /**

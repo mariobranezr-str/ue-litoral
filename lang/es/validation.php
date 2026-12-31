@@ -118,6 +118,8 @@ return [
         'symbols' => 'El campo :attribute debe tener al menos un símbolo.',
         'uncompromised' => 'El valor del campo :attribute apareció en una filtración de datos. Elige otro.',
     ],
+    'password_has_username' => 'La contraseña no puede contener tu nombre de usuario.',
+    'password_unchanged' => 'Elige una contraseña distinta de la actual.',
     'present' => 'El campo :attribute debe estar presente.',
     'present_if' => 'El campo :attribute debe estar presente cuando :other es :value.',
     'present_unless' => 'El campo :attribute debe estar presente, salvo que :other sea :value.',

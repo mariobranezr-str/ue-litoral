@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Actions\Fortify\AuthenticateUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Enums\Role;
+use App\Http\Responses\PasswordResetLinkResponse;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -12,6 +14,8 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Passkeys\Contracts\PasskeyUser;
@@ -24,7 +28,8 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, PasswordResetLinkResponse::class);
     }
 
     /**
@@ -45,8 +50,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::authenticateUsing(app(AuthenticateUser::class));
 
-        // Las passkeys no pasan por AuthenticateUser: la cuenta activa se exige también aquí.
-        Passkeys::authorizeLoginUsing(fn (Request $request, ?PasskeyUser $user): bool => $user instanceof User && $user->is_active);
+        // Las passkeys no pasan por AuthenticateUser: la cuenta activa y el rol se exigen también aquí.
+        Passkeys::authorizeLoginUsing(fn (Request $request, ?PasskeyUser $user): bool => $user instanceof User && $user->is_active && $user->allowsPasskeys());
     }
 
     /**
@@ -62,7 +67,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/reset-password', [
             'email' => $request->email,
             'token' => $request->route('token'),
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+            'passwordRules' => Password::min(Role::STAFF_PASSWORD_LENGTH)->toPasswordRulesString(),
+            'minimumLength' => Role::STAFF_PASSWORD_LENGTH,
         ]));
 
         Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/forgot-password', [
