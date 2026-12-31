@@ -355,6 +355,32 @@ regla original: él revisa y mergea. El detalle está en `CLAUDE.md` (§3 y §7)
 *Pendiente:* `BRIEF.md` (§14) sigue diciendo que los merges los hace el dueño del proyecto. No
 se toca sin su visto bueno; mientras dure el MVP manda esta entrada.
 
+## 2026-12-30 · Sprint 1, Fase 2 — Diseño base y español
+
+### Textos de la interfaz
+Viven en `lang/es/ui.php` y React los lee con `useTranslations()`: `t('login.submit')`. Viajan
+una sola vez por visita (`shareOnce`). `lang/es.json` traduce los mensajes de los paquetes, las
+páginas de error y el correo de recuperación. Una prueba falla si React usa una clave que no
+existe o si Laravel agrega un mensaje sin traducir.
+
+### Colores y tipografías
+Los tokens del brief (§11) reemplazan los de shadcn/ui en `resources/css/app.css`. El brief no
+define un color de error: se usa `#B42318`, con contraste suficiente sobre blanco. Inter y Space
+Grotesk quedan dentro del build: el navegador de los estudiantes no consulta a terceros.
+
+### Sin modo oscuro
+El kit lo activaba solo según el equipo. Se retiran la pantalla «Appearance», su middleware y su
+cookie, porque el brief lo deja para después del Sprint 1.
+
+### Pantalla de ingreso
+Sigue `design/pantallas/Login.dc.html`, sin los enlaces «Vista demo por rol» y con un botón de
+passkey que el diseño no tenía. En celular el panel azul se acorta para que el formulario se vea
+sin desplazarse.
+
+### Portada provisional
+`/` muestra escudo, lema y botón «Ingresar» en lugar de la página de Laravel, hasta la landing
+(Fase 8).
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
