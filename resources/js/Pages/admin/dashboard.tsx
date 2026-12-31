@@ -1,8 +1,10 @@
+import { Link } from '@inertiajs/react';
 import PanelPage from '@/components/panel-page';
 import PanelSection from '@/components/panel-section';
 import StatTile from '@/components/stat-tile';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
+import { create } from '@/routes/admin/users';
 
 type Props = {
     students: number;
@@ -25,6 +27,22 @@ export default function AdminDashboard({
                 <StatTile label={t('admin_panel.courses')} />
                 <StatTile label={t('admin_panel.fees')} />
             </div>
+
+            <nav
+                aria-label={t('admin_panel.actions')}
+                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            >
+                <QuickAction
+                    href={create({ query: { role: 'student' } })}
+                    title={t('admin_panel.add_student')}
+                    text={t('admin_panel.add_student_text')}
+                />
+                <QuickAction
+                    href={create({ query: { role: 'teacher' } })}
+                    title={t('admin_panel.add_teacher')}
+                    text={t('admin_panel.add_teacher_text')}
+                />
+            </nav>
 
             <div className="grid items-start gap-6 lg:grid-cols-5">
                 {canSeeRiskReport && (
@@ -49,6 +67,26 @@ export default function AdminDashboard({
                 emptyText={t('admin_panel.enrollments_empty')}
             />
         </PanelPage>
+    );
+}
+
+function QuickAction({
+    href,
+    title,
+    text,
+}: {
+    href: ReturnType<typeof create>;
+    title: string;
+    text: string;
+}) {
+    return (
+        <Link
+            href={href}
+            className="flex flex-col gap-1 rounded-lg border bg-card p-5 outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+            <span className="font-semibold">{title}</span>
+            <span className="text-sm text-muted-foreground">{text}</span>
+        </Link>
     );
 }
 

@@ -13,7 +13,7 @@ import { useTranslations } from '@/hooks/use-translations';
 export function NavMain({ items }: { items: NavItem[] }) {
     const { t } = useTranslations();
 
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <SidebarGroup className="px-2 py-0">
@@ -24,7 +24,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
                         <SidebarMenuButton
                             asChild
                             className="data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground"
-                            isActive={isCurrentUrl(item.href)}
+                            isActive={
+                                item.hasSubpages
+                                    ? isCurrentOrParentUrl(item.href)
+                                    : isCurrentUrl(item.href)
+                            }
                             tooltip={{ children: t(item.title) }}
                         >
                             <Link href={item.href} prefetch>
