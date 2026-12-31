@@ -387,6 +387,30 @@ sin desplazarse.
 `/` muestra escudo, lema y botón «Ingresar» en lugar de la página de Laravel, hasta la landing
 (Fase 8).
 
+## 2026-12-30 · Sprint 1, Fase 3 — Seguridad del acceso
+
+### Cambio de la contraseña inicial
+Con `must_change_password` la cuenta solo puede cambiarla, salir o ver la portada; lo impone un
+middleware en todas las rutas. La nueva no puede repetir la anterior ni contener el nombre de
+usuario. Cambiar la contraseña cierra las sesiones abiertas en otros dispositivos.
+
+### Reglas de contraseña
+12 caracteres para el personal y 8 para estudiantes, iguales en local y en producción. Se quita la
+exigencia del kit de mayúsculas, números y símbolos en producción: en estudiantes acaba en claves
+anotadas en papel. En producción se rechazan, además, las aparecidas en filtraciones.
+
+### Doble factor y passkeys
+Los permisos de cada rol están en `App\Enums\Role` y se aplican en el servidor, no solo ocultando
+botones. La administración no puede usar nada hasta activarlo, ni desactivarlo después. Una passkey
+entra sin pedir el código porque ya exige huella, rostro o PIN además del dispositivo.
+
+### Recuperación
+- El correo solo sale para personal activo, pero la respuesta es igual para cualquier dirección:
+  así nadie averigua qué correos están registrados.
+- `php artisan account:reset-two-factor <usuario>` quita el doble factor y las passkeys, que
+  podrían estar en el celular perdido. Es la salida del superadmin. El botón para que el superadmin
+  lo haga con un administrador llega con la pantalla de usuarios (Fase 5) y usará la misma acción.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

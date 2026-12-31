@@ -51,3 +51,15 @@ docker compose down -v
 
 El máximo es 20 MB por archivo y se define en tres sitios que deben coincidir:
 `UPLOAD_MAX_SIZE_KB` en `.env`, `docker/php/php.ini` y `docker/nginx/default.conf`.
+
+## Primer ingreso y doble factor
+
+La primera vez que entra, `director` debe cambiar la contraseña de `SUPERADMIN_PASSWORD` y activar
+el doble factor con una aplicación de autenticación. Desde ese momento el valor de `.env` ya no sirve
+para entrar.
+
+Si se pierde el celular y los códigos de recuperación:
+
+```bash
+docker compose exec app php artisan account:reset-two-factor director
+```
