@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { LayoutGrid } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -13,17 +13,31 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { dashboard as studentDashboard } from '@/routes/student';
+import { dashboard as teacherDashboard } from '@/routes/teacher';
+import type { NavItem, Role } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'nav.dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const home = (href: NavItem['href']): NavItem => ({
+    title: 'nav.dashboard',
+    href,
+    icon: LayoutGrid,
+});
+
+/**
+ * Menú de cada rol. Solo lleva secciones que ya funcionan: cada fase agrega las suyas.
+ * Es comodidad, no seguridad: el permiso lo aplica el servidor en routes/web.php.
+ */
+const navItems: Record<Role, NavItem[]> = {
+    superadmin: [home(adminDashboard())],
+    administrator: [home(adminDashboard())],
+    teacher: [home(teacherDashboard())],
+    student: [home(studentDashboard())],
+};
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -39,7 +53,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={auth.role ? navItems[auth.role] : []} />
             </SidebarContent>
 
             <SidebarFooter>

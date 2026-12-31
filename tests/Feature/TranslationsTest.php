@@ -73,6 +73,9 @@ class TranslationsTest extends TestCase
     {
         $this->assertSame('El código de verificación no es correcto.', __('The provided two factor authentication code was invalid.'));
 
-        $this->get('/no-existe')->assertNotFound()->assertSee('No encontramos esta página');
+        $this->get('/no-existe')->assertNotFound()->assertInertia(fn (Assert $page) => $page
+            ->component('error')
+            ->where('status', 404)
+            ->where('translations.errors.404_title', 'No encontramos esta página'));
     }
 }
