@@ -1,0 +1,52 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\Role;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * Una cuenta ficticia por rol para probar los paneles en local. No repone cuentas ya creadas.
+ */
+class DemoUserSeeder extends Seeder
+{
+    private const ACCOUNTS = [
+        ['secretaria', 'Secretaría Litoral', Role::Administrator],
+        ['luis.rocha', 'Luis Rocha', Role::Teacher],
+        ['ana.quispe', 'Ana Quispe', Role::Student],
+    ];
+
+    public function run(): void
+    {
+        if (! app()->environment('local', 'testing')) {
+            throw new RuntimeException('Los usuarios de ejemplo solo se crean en local.');
+        }
+
+        $password = (string) config('school.demo_password');
+
+        if (mb_strlen($password) < Role::STAFF_PASSWORD_LENGTH) {
+            throw new RuntimeException(sprintf(
+                'Define DEMO_USERS_PASSWORD en .env con al menos %d caracteres.',
+                Role::STAFF_PASSWORD_LENGTH,
+            ));
+        }
+
+        $this->call(RoleSeeder::class);
+
+        foreach (self::ACCOUNTS as [$username, $name, $role]) {
+            if (User::withTrashed()->where('username', $username)->exists()) {
+                continue;
+            }
+
+            DB::transaction(function () use ($username, $name, $role, $password) {
+                $user = User::create(['name' => $name, 'username' => $username, 'password' => $password]);
+                // Entran directo a su panel; el cambio inicial se prueba con el director.
+                $user->forceFill(['must_change_password' => false])->save();
+                $user->assignRole($role);
+            });
+        }
+    }
+}
