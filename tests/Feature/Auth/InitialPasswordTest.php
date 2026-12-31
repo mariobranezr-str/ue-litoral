@@ -47,7 +47,7 @@ class InitialPasswordTest extends TestCase
         $this->assertTrue(Hash::check('mar-azul-27', $user->password));
         $this->assertFalse($user->must_change_password);
         $this->assertNotNull($user->password_changed_at);
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('student.dashboard'))->assertOk();
     }
 
     /**
@@ -88,13 +88,13 @@ class InitialPasswordTest extends TestCase
     public function test_changing_the_password_closes_other_sessions(): void
     {
         $user = User::factory()->withRole(Role::Student)->create();
-        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $this->actingAs($user)->get(route('student.dashboard'))->assertOk();
 
         // Otro dispositivo cambia la contraseña.
         User::findOrFail($user->id)->changePassword('mar-azul-27');
         $this->app['auth']->forgetGuards();
 
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('student.dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 

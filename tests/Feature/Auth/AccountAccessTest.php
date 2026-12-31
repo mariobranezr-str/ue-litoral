@@ -62,12 +62,12 @@ class AccountAccessTest extends TestCase
 
     public function test_deactivating_an_account_closes_its_open_sessions(): void
     {
-        $user = User::factory()->create();
-        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $user = User::factory()->withRole(Role::Student)->create();
+        $this->actingAs($user)->get(route('student.dashboard'))->assertOk();
 
         $user->forceFill(['is_active' => false])->save();
 
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('student.dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 
@@ -86,9 +86,9 @@ class AccountAccessTest extends TestCase
 
     public function test_the_browser_only_receives_basic_account_data(): void
     {
-        $this->actingAs(User::factory()->create())
-            ->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->has('auth.user', fn (Assert $user) => $user
+        $this->actingAs(User::factory()->withRole(Role::Student)->create())
+            ->get(route('student.dashboard'))
+            ->assertInertia(fn (Assert $page) => $page->where('auth.role', 'student')->has('auth.user', fn (Assert $user) => $user
                 ->hasAll(['id', 'name', 'username', 'email'])));
     }
 }

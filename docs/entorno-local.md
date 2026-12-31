@@ -63,3 +63,17 @@ Si se pierde el celular y los códigos de recuperación:
 ```bash
 docker compose exec app php artisan account:reset-two-factor director
 ```
+
+## Usuarios de ejemplo
+
+Define `DEMO_USERS_PASSWORD` en `.env` (12 caracteres o más) y ejecuta:
+
+```bash
+docker compose exec app php artisan db:seed --class=DemoUserSeeder
+```
+
+| Usuario | Rol | Panel |
+|---|---|---|
+| `secretaria` | Administrador (pide activar el doble factor) | `/admin` |
+| `luis.rocha` | Docente | `/teacher` |
+| `ana.quispe` | Estudiante | `/student` |

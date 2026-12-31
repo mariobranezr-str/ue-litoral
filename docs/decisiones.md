@@ -412,6 +412,33 @@ entra sin pedir el código porque ya exige huella, rostro o PIN además del disp
   podrían estar en el celular perdido. Es la salida del superadmin. El botón para que el superadmin
   lo haga con un administrador llega con la pantalla de usuarios (Fase 5) y usará la misma acción.
 
+## 2026-12-30 · Sprint 1, Fase 4 — Paneles por rol
+
+### Una zona por rol
+`/admin` (superadmin y administrador), `/teacher` y `/student`, cada una en un grupo de
+`routes/web.php` con su middleware de rol. `/dashboard` solo reparte. Una prueba falla si se agrega
+una ruta a una zona sin el control de rol. Una cuenta sin rol no entra a ningún panel.
+
+### Menú solo con lo que funciona
+Por ahora cada rol ve «Inicio». Las demás secciones del diseño se agregan en la fase que las
+construye. También se omiten los botones de acciones rápidas, notificaciones y modo oscuro.
+
+### Cifras reales o «Aún no hay datos»
+El panel de administración cuenta las cuentas activas de estudiantes y docentes. El resto queda
+vacío hasta que existan sus tablas. El reporte de riesgo solo aparece para el superadmin (brief §5).
+
+### Un solo color de barra lateral
+El diseño de administración usa `#1E2833` y los otros `#0A1A2F`. Se usa `#0A1A2F` en todos, que es
+el que fija el brief (§11).
+
+### Páginas de error
+Los errores 403 y 404 (y 500 y 503 en producción) usan el diseño del colegio y llevan de vuelta al
+panel.
+
+### Usuarios de ejemplo
+`DemoUserSeeder` crea una cuenta ficticia por rol, solo en local, con la contraseña de
+`DEMO_USERS_PASSWORD`. Entran sin cambiar la contraseña inicial, para llegar directo al panel.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

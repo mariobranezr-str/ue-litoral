@@ -12,4 +12,9 @@ return [
         'password' => env('SUPERADMIN_PASSWORD'),
     ],
 
+    /*
+    | Contraseña de las cuentas ficticias de DemoUserSeeder. Solo se usa en local.
+    */
+    'demo_password' => env('DEMO_USERS_PASSWORD'),
+
 ];

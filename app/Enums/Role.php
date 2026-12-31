@@ -13,6 +13,18 @@ enum Role: string
     case Teacher = 'teacher';
     case Student = 'student';
 
+    /**
+     * Ruta del panel al que entra cada rol.
+     */
+    public function homeRoute(): string
+    {
+        return match ($this) {
+            self::Superadmin, self::Administrator => 'admin.dashboard',
+            self::Teacher => 'teacher.dashboard',
+            self::Student => 'student.dashboard',
+        };
+    }
+
     public function isStaff(): bool
     {
         return $this !== self::Student;

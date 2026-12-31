@@ -26,6 +26,7 @@
     "Unable to register this passkey.": "No se pudo registrar esta passkey.",
     "Unable to sign in with this account.": "No se puede ingresar con esta cuenta.",
     "Unable to verify passkey. Please try again.": "No se pudo comprobar la passkey. Vuelve a intentarlo.",
+    "User does not have the right roles.": "No tienes permiso para ver esta página",
     "Unauthorized": "Debes iniciar sesión",
     "Whoops!": "Algo salió mal",
     "You are receiving this email because we received a password reset request for your account.": "Recibimos un pedido para cambiar la contraseña de tu cuenta."

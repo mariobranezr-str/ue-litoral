@@ -6,8 +6,11 @@ export type User = {
     avatar?: string;
 };
 
+export type Role = 'superadmin' | 'administrator' | 'teacher' | 'student';
+
 export type Auth = {
     user: User;
+    role: Role | null;
 };
 
 export type Passkey = {

@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 // Lista cerrada: el resto de la cuenta no tiene por qué llegar al navegador.
                 'user' => $request->user()?->only(['id', 'name', 'username', 'email']),
+                'role' => $request->user()?->role()?->value,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

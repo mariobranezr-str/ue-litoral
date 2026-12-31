@@ -118,11 +118,72 @@ return [
         'breadcrumbs' => 'Ruta de navegación',
     ],
 
-    'dashboard' => [
+    'roles' => [
+        'superadmin' => 'Superadmin',
+        'administrator' => 'Administración',
+        'teacher' => 'Docente',
+        'student' => 'Estudiante',
+    ],
+
+    'panel' => [
         'title' => 'Inicio',
         'greeting' => 'Hola, :name',
-        'empty_title' => 'Aún no hay datos',
-        'empty_text' => 'Aquí verás la información de tu panel cuando esté disponible.',
+        'year' => 'Gestión 2027',
+        'empty' => 'Aún no hay datos',
+    ],
+
+    'admin_panel' => [
+        'title' => 'Panel de administración',
+        'students' => 'Estudiantes',
+        'teachers' => 'Docentes',
+        'courses' => 'Cursos y paralelos',
+        'fees' => 'Pensiones cobradas',
+        'risk' => 'Estudiantes que necesitan atención',
+        'risk_empty' => 'El reporte se generará a partir de las notas y la asistencia.',
+        'fees_by_level' => 'Pensiones por nivel',
+        'fees_empty' => 'Aquí verás el estado de los pagos por nivel.',
+        'enrollments' => 'Inscripciones recientes',
+        'enrollments_empty' => 'Aquí aparecerán los estudiantes recién inscritos.',
+    ],
+
+    'teacher_panel' => [
+        'students' => 'Estudiantes',
+        'to_review' => 'Entregas por revisar',
+        'assignments' => 'Tareas activas',
+        'attendance' => 'Asistencia del mes',
+        'courses' => 'Mis cursos',
+        'courses_empty' => 'Aquí verás tus cursos cuando administración te los asigne.',
+        'submissions_empty' => 'Aquí aparecerán las tareas que entreguen tus estudiantes.',
+        'today' => 'Asistencia de hoy',
+        'today_empty' => 'Aquí pasarás lista en cada clase.',
+        'week' => 'Esta semana',
+        'week_empty' => 'Aquí verás tus evaluaciones y entregas próximas.',
+    ],
+
+    'student_panel' => [
+        'average' => 'Promedio general',
+        'pending' => 'Tareas pendientes',
+        'attendance' => 'Asistencia',
+        'next_exam' => 'Próxima evaluación',
+        'subjects' => 'Mis materias',
+        'subjects_empty' => 'Aquí verás tus materias cuando estés inscrito en un curso.',
+        'schedule' => 'Horario de hoy',
+        'schedule_empty' => 'Aquí verás tus clases del día.',
+        'tasks' => 'Próximas tareas',
+        'tasks_empty' => 'Aquí aparecerán las tareas que te asignen.',
+        'grades' => 'Calificaciones recientes',
+        'grades_empty' => 'Aquí verás tus notas cuando tus docentes las publiquen.',
+    ],
+
+    'errors' => [
+        '403_title' => 'No tienes permiso para ver esta página',
+        '403_text' => 'Tu cuenta no tiene acceso a esta sección.',
+        '404_title' => 'No encontramos esta página',
+        '404_text' => 'Puede que la dirección esté mal escrita o que la página ya no exista.',
+        '500_title' => 'Algo salió mal',
+        '500_text' => 'El problema es nuestro. Vuelve a intentarlo en unos minutos.',
+        '503_title' => 'Estamos en mantenimiento',
+        '503_text' => 'La plataforma vuelve en unos minutos.',
     ],
 
     'settings' => [

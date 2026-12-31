@@ -23,6 +23,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
                             asChild
+                            className="data-[active=true]:bg-sidebar-primary data-[active=true]:font-semibold data-[active=true]:text-sidebar-primary-foreground"
                             isActive={isCurrentUrl(item.href)}
                             tooltip={{ children: t(item.title) }}
                         >

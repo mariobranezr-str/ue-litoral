@@ -20,7 +20,7 @@ class SecurityByRoleTest extends TestCase
         $user = User::factory()->withRole($role)->create();
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
 
-        foreach (['dashboard', 'profile.edit', 'security.edit'] as $route) {
+        foreach (['dashboard', 'admin.dashboard', 'profile.edit', 'security.edit'] as $route) {
             $this->get(route($route))->assertRedirect(route('two-factor.setup'));
         }
 
@@ -44,7 +44,7 @@ class SecurityByRoleTest extends TestCase
         $user = User::factory()->withRole($role)->withTwoFactor()->create();
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route($user->role()->homeRoute()))->assertOk();
         $this->delete(route('two-factor.disable'))->assertForbidden();
         $this->assertTrue($user->refresh()->hasEnabledTwoFactorAuthentication());
         $this->get(route('security.edit'))->assertInertia(fn (Assert $page) => $page
@@ -58,7 +58,7 @@ class SecurityByRoleTest extends TestCase
         $user = User::factory()->withRole(Role::Teacher)->create();
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route($user->role()->homeRoute()))->assertOk();
         $this->get(route('two-factor.setup'))->assertForbidden();
         $this->post(route('two-factor.enable'))->assertRedirect();
         $this->assertNotNull($user->refresh()->two_factor_secret);
@@ -72,7 +72,7 @@ class SecurityByRoleTest extends TestCase
         $user = User::factory()->withRole(Role::Student)->create();
         $this->actingAs($user)->withSession(['auth.password_confirmed_at' => time()]);
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route($user->role()->homeRoute()))->assertOk();
         $this->get(route('security.edit'))->assertInertia(fn (Assert $page) => $page
             ->where('canManageTwoFactor', false)
             ->where('canManagePasskeys', false));

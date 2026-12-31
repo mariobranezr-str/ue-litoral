@@ -106,7 +106,7 @@ class ProfileUpdateTest extends TestCase
 
         $this->actingAs($user)
             ->delete('/settings/profile', ['password' => 'password'])
-            ->assertMethodNotAllowed();
+            ->assertNotFound();
 
         $this->assertNotSoftDeleted($user);
     }
