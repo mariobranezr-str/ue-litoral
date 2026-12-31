@@ -278,7 +278,10 @@ solo funcionan con HTTPS o en `localhost`.
 ### Ajustes al starter kit
 - Registro retirado con `install:features`, más `RegistrationDisabledTest`.
 - Se quitan `laravel/sail` (descartado) y `laravel/chisel` (solo servía al instalar).
-- `vite-plus` sube a 1.12.0 con su Vite correspondiente, por un aviso de seguridad alto.
+- `vite-plus` sube de 1.8.0 a 1.12.0 por avisos de seguridad de gravedad alta, que afectan a
+  la herramienta de desarrollo y no a lo que llega al navegador. La 1.12.0 exige exactamente
+  `vite-plus-core` 8.4.5000, que el kit fija en `dependencies` y en `overrides`: **las tres
+  líneas de `package.json` se suben siempre juntas**.
 - `resources/js/pages` pasa a `Pages`, como fija `CLAUDE.md`. Las demás carpetas de
   `resources/js` conservan la minúscula del kit, de la que depende shadcn/ui.
 - El seeder del kit creaba un usuario con contraseña conocida; se quita.
@@ -291,6 +294,53 @@ solo funcionan con HTTPS o en `localhost`.
 - El ingreso del kit es por correo; el modelo lo define por `username`.
 - Los textos del kit están en inglés y falta `lang/es`.
 - El doble factor y las passkeys siguen activos, a la espera de decidir para qué roles.
+
+## 2026-12-30 · Sprint 1 — Plan aprobado
+
+Ocho fases, una rama y un pull request cada una: cuentas y roles, diseño base y español,
+seguridad del acceso, paneles por rol, usuarios, cursos y materias, inscripciones y landing.
+La landing va al final porque sus cifras se calculan de la base. Los horarios quedan fuera:
+el brief (§10) no los pone en este sprint.
+
+### Doble factor y passkeys por rol (se aplica en la Fase 3)
+
+| Rol | Doble factor | Passkeys |
+|---|---|---|
+| Superadmin y administrador | Obligatorio | Opcionales |
+| Docente | Opcional | Opcionales |
+| Estudiante | No | No |
+
+*Motivo:* la administración ve los datos de todos los menores. Los estudiantes pueden
+compartir equipo o no tener celular propio, y cada pérdida acabaría en secretaría.
+
+### Otras decisiones del plan
+- **Recuperación de contraseña:** por correo para el personal; en secretaría para estudiantes.
+- **Longitud mínima:** 12 caracteres para el personal y 8 para estudiantes.
+- **Paneles sin datos todavía:** se muestra «Aún no hay datos», nunca cifras inventadas.
+- **Administrador:** gestiona docentes y estudiantes. Los administradores, solo el superadmin.
+- **Contraseña inicial:** aleatoria por cuenta y visible una sola vez.
+- **Datos de ejemplo:** 642 estudiantes, 38 docentes y 24 cursos ficticios, solo en local.
+
+## 2026-12-30 · Sprint 1, Fase 1 — Cuentas y roles
+
+### Ingreso con usuario o correo
+Un solo campo acepta los dos, como en el diseño. Un nombre de usuario no lleva «@», así que no
+hay ambigüedad; la validación al crear cuentas (Fase 5) debe impedirlo. El correo es opcional.
+
+### Sin verificación de correo
+Las cuentas las crea el colegio, y quien no tenga correo quedaría bloqueado.
+
+### Superadmin inicial
+`SuperadminSeeder` exige `SUPERADMIN_PASSWORD` con 12 caracteres o más. Si ya hay un superadmin
+no hace nada, y nunca asciende una cuenta existente. `must_change_password` queda guardado,
+pero **se empieza a exigir en la Fase 3**.
+
+### Cuentas desactivadas
+Se bloquean en el ingreso con contraseña, en las passkeys (que siguen otro camino) y en las
+sesiones ya abiertas. El aviso de cuenta desactivada solo lo ve quien acierta la contraseña.
+
+### El navegador recibe solo lo básico de la cuenta
+El kit enviaba la cuenta entera en cada página. Ahora van `id`, `name`, `username` y `email`.
 
 ## Pendientes para la Fase 4
 

@@ -52,8 +52,8 @@ docker compose exec node npm run dev
 La aplicación queda en <http://localhost:8080> y el correo de prueba (Mailpit) en
 <http://localhost:8025>.
 
-Desde el Sprint 1, el seeder creará la cuenta del **superadmin** con el correo y la contraseña
-de `.env`, y el primer ingreso obligará a cambiarla. Hoy la base arranca sin usuarios.
+El seeder crea los cuatro roles y la cuenta del **superadmin** con los valores `SUPERADMIN_*`
+de `.env` (usuario `director` si no se cambia). Repetirlo no modifica una cuenta ya creada.
 
 Cómo comprobar que todo funciona y qué hacer si algo falla: `docs/entorno-local.md`.
 
@@ -93,8 +93,8 @@ Las reglas completas están en `CLAUDE.md`.
 
 | Sprint | Estado |
 |---|---|
-| Sprint 0 — brief, estructura, modelo de datos, entorno Docker | en curso |
-| Sprint 1 — landing, ingreso y roles, administración | pendiente |
+| Sprint 0 — brief, estructura, modelo de datos, entorno Docker | terminado |
+| Sprint 1 — landing, ingreso y roles, administración | en curso |
 | Siguientes — docente, estudiante, pagos, IA, PWA y despliegue | pendiente |
 
 ---
