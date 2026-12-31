@@ -39,6 +39,11 @@ enum Role: string
         };
     }
 
+    public function isAdministration(): bool
+    {
+        return $this === self::Superadmin || $this === self::Administrator;
+    }
+
     public function isStaff(): bool
     {
         return $this !== self::Student;
@@ -49,7 +54,7 @@ enum Role: string
      */
     public function requiresTwoFactor(): bool
     {
-        return $this === self::Superadmin || $this === self::Administrator;
+        return $this->isAdministration();
     }
 
     public function allowsTwoFactor(): bool
