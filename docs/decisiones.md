@@ -357,9 +357,9 @@ regla original: él revisa y mergea. El detalle está en `CLAUDE.md` (§3 y §7)
 ### Protección de `main`
 La regla acordada: pull request obligatorio, sin aprobaciones requeridas y sin force push.
 
-*Verificado con `gh` el 2026-12-30:* GitHub **todavía no la aplica**. No hay regla de protección
-ni ruleset, y `main` figura con `protected: false`. Hasta que se active, se cumple solo por
-disciplina.
+*Activada con `gh` el 2026-12-30*, a pedido del dueño del proyecto: tampoco se puede borrar la rama
+y la regla vale también para los administradores del repositorio. GitHub no exige que pasen las
+pruebas, porque no hay integración continua: eso lo comprueba quien mergea (`CLAUDE.md`, §3).
 
 ## 2026-12-30 · Sprint 1, Fase 2 — Diseño base y español
 
@@ -395,7 +395,8 @@ middleware en todas las rutas. La nueva no puede repetir la anterior ni contener
 usuario. Cambiar la contraseña cierra las sesiones abiertas en otros dispositivos.
 
 ### Reglas de contraseña
-12 caracteres para el personal y 8 para estudiantes, iguales en local y en producción. Se quita la
+*Aceptadas por el dueño del proyecto el 2026-12-30, junto con la política por rol.* 12 caracteres
+para el personal y 8 para estudiantes, iguales en local y en producción. Se quita la
 exigencia del kit de mayúsculas, números y símbolos en producción: en estudiantes acaba en claves
 anotadas en papel. En producción se rechazan, además, las aparecidas en filtraciones.
 
