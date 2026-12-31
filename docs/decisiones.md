@@ -481,6 +481,45 @@ desactivan, no se borran: la eliminación irá por solicitud aprobada (brief §5
 Los estudiantes no llevan correo, ni al crear la cuenta ni en «Mi cuenta», como indica el modelo de
 datos.
 
+## 2026-12-31 · Sprint 1, Fase 6 — Gestión académica
+
+### Aceptado de la Fase 5
+El dueño del proyecto aceptó el 2026-12-31: el director restablece también el doble factor de los
+docentes, el rol no cambia después de crear la cuenta, los estudiantes no llevan correo y los códigos
+se generan solos.
+
+### Fechas de la gestión 2027 — PROVISIONALES
+El brief no las fija. Se cargan del 1 de febrero al 30 de noviembre, el periodo de las diez pensiones
+del modelo de datos, y se corrigen en «Gestión escolar» sin tocar código:
+
+| Trimestre | Inicio | Fin |
+|---|---|---|
+| Primero | 01/02/2027 | 14/05/2027 |
+| Segundo | 17/05/2027 | 27/08/2027 |
+| Tercero | 30/08/2027 | 30/11/2027 |
+
+`SchoolYear2027Seeder` forma parte de `db:seed` también en el servidor. Si la gestión ya existe, no
+cambia nada de lo que el colegio haya corregido.
+
+### Quién cambia qué
+El superadmin y la administración gestionan fechas, cursos, materias y docentes. **La escala de notas
+la cambia solo el superadmin**, porque decide quién aprueba y el brief (§3) le da a ese rol la
+configuración de la U.E.
+
+### Materias y cursos
+- El colegio crea sus materias; no se siembra ninguna. Se desactivan, no se borran. Una materia
+  desactivada sigue en los cursos donde ya se dicta, pero no se agrega a otros.
+- Las materias de un curso se guardan juntas en una sola pantalla. Un curso nuevo puede copiar las
+  materias y horas de otro, sin los docentes.
+- Una cuenta de docente desactivada conserva sus asignaciones, pero no recibe otras.
+- Un curso se puede eliminar para corregir errores. Cuando existan inscripciones, la base de datos
+  impedirá borrar un curso con estudiantes.
+
+### Lo que queda para la fase de notas
+Las escalas cualitativas (`grading_scale_bands`), la escala propia de una materia
+(`course_subjects.grading_scale_id`) y el cierre de trimestres se agregan cuando existan las notas que
+los usan. Abrir una gestión nueva (2028) tampoco está en esta fase.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

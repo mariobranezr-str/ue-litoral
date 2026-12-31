@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UserRequest;
+use App\Models\CourseSubject;
 use App\Models\User;
 use App\Services\AccountService;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,6 +94,12 @@ class UserController extends Controller
                 'guardian_phone' => $user->student?->guardian_phone,
                 'hired_on' => $user->teacher?->hired_on?->toDateString(),
             ],
+            'assignments' => $user->teacher?->currentAssignments()->map(fn (CourseSubject $item) => [
+                'id' => $item->id,
+                'course_id' => $item->course_id,
+                'course' => $item->course->shortName(),
+                'subject' => $item->subject->name,
+            ]),
             'canResetTwoFactor' => Gate::allows('resetTwoFactor', $user)
                 && ($user->two_factor_secret !== null || $user->passkeys()->exists()),
         ]);

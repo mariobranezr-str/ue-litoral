@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
+use App\Models\SchoolYear;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -14,7 +15,11 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
+        $year = SchoolYear::active();
+
         return Inertia::render('admin/dashboard', [
+            'term' => $year?->currentTerm()?->name,
+            'courses' => $year?->courses()->count(),
             'students' => $this->activeAccounts(Role::Student),
             'teachers' => $this->activeAccounts(Role::Teacher),
             // El reporte de IA es solo para el director (brief §5 y §9).

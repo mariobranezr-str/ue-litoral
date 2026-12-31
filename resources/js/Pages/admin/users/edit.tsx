@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import AccountFields from '@/components/account-fields';
 import ConfirmAction from '@/components/confirm-action';
 import CredentialsDialog from '@/components/credentials-dialog';
@@ -7,6 +7,7 @@ import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
+import { edit as editCourse } from '@/routes/admin/courses';
 import {
     index,
     password,
@@ -16,11 +17,21 @@ import {
 } from '@/routes/admin/users';
 import type { Account } from '@/types';
 
+type Assignment = {
+    id: number;
+    course_id: number;
+    course: string;
+    subject: string;
+};
+
 export default function EditUser({
     account,
+    assignments,
     canResetTwoFactor,
 }: {
     account: Account;
+    /** Solo para docentes. */
+    assignments: Assignment[] | null;
     canResetTwoFactor: boolean;
 }) {
     const { t } = useTranslations();
@@ -111,6 +122,38 @@ export default function EditUser({
                         />
                     </ConfirmAction>
                 </section>
+
+                {assignments && (
+                    <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">
+                        <h2 className="text-[22px] leading-tight font-bold">
+                            {t('users.assignments')}
+                        </h2>
+                        {assignments.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                                {t('users.assignments_empty')}
+                            </p>
+                        ) : (
+                            <ul>
+                                {assignments.map((item) => (
+                                    <li
+                                        key={item.id}
+                                        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 border-b last:border-b-0"
+                                    >
+                                        <span className="font-semibold">
+                                            {item.subject}
+                                        </span>
+                                        <Link
+                                            href={editCourse(item.course_id)}
+                                            className="flex min-h-11 items-center text-primary hover:underline"
+                                        >
+                                            {item.course}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                )}
             </div>
         </PanelPage>
     );

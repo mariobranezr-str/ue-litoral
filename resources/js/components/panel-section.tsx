@@ -29,7 +29,7 @@ export default function PanelSection({
             )}
         >
             <h2 className="text-[22px] leading-tight font-bold">{title}</h2>
-            {children ?? (
+            {children || (
                 <div
                     className={cn(
                         'rounded-md p-4',
