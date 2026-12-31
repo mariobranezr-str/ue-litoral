@@ -82,7 +82,8 @@ En PowerShell los comandos se escriben igual, sin el `make`.
 ## Flujo de trabajo
 
 - Rama `main` protegida. Una rama por función: `feature/<sprint>-<tema>`.
-- **Nadie mergea a `main` salvo el dueño del proyecto**, tras revisar el pull request.
+- **Merges a `main`:** durante el MVP los hace Claude Code al cerrar cada fase, si se cumplen
+  las condiciones de `CLAUDE.md` (§3). Después del MVP, solo el dueño del proyecto.
 - Commits pequeños y descriptivos.
 - Los secretos van solo en `.env`, que nunca se sube. Toda clave nueva se documenta en
   `.env.example`.

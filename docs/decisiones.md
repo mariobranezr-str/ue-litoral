@@ -342,6 +342,19 @@ sesiones ya abiertas. El aviso de cuenta desactivada solo lo ve quien acierta la
 ### El navegador recibe solo lo básico de la cuenta
 El kit enviaba la cuenta entera en cada página. Ahora van `id`, `name`, `username` y `email`.
 
+## 2026-12-30 · Regla de merges durante el MVP
+
+Hasta el tag `v1.0.0`, Claude Code mergea el pull request de cada fase con
+`gh pr merge --merge --delete-branch`, solo si pasan las pruebas y los análisis de PHP y
+TypeScript, no hay `.env` ni secretos, no hay conflictos con `main` y no queda ninguna
+decisión pendiente del dueño del proyecto. Si algo falla, no mergea y avisa.
+
+*Motivo:* lo pidió el dueño del proyecto para avanzar más rápido en el MVP. Después vuelve la
+regla original: él revisa y mergea. El detalle está en `CLAUDE.md` (§3 y §7).
+
+*Pendiente:* `BRIEF.md` (§14) sigue diciendo que los merges los hace el dueño del proyecto. No
+se toca sin su visto bueno; mientras dure el MVP manda esta entrada.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

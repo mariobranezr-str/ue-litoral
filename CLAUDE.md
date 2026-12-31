@@ -22,7 +22,18 @@ se copian tal cual.
 
 - Rama `main` protegida. Una rama por función: `feature/<sprint>-<tema>`.
   Ejemplo: `feature/sprint0-modelo-datos`.
-- **Nunca hacer merge a `main`.** El dueño del proyecto revisa el pull request y mergea.
+- **Merges, solo durante el MVP** (hasta el tag `v1.0.0`): al terminar cada fase, Claude Code
+  hace push, abre el pull request y lo mergea con `gh pr merge --merge --delete-branch`,
+  **solo si se cumple todo esto**:
+  1. Pasan todas las pruebas y los análisis de PHP y TypeScript.
+  2. El pull request no incluye `.env` ni ningún secreto.
+  3. No hay conflictos con `main`.
+  4. La fase no necesita una decisión pendiente del dueño del proyecto.
+
+  Si algo falla, **no se mergea**: se detiene y avisa. Después de cada merge se actualiza
+  `main` local y se crea la rama de la siguiente fase.
+- **Después del MVP** vuelve la regla original: Claude Code nunca hace merge a `main`; el
+  dueño del proyecto revisa el pull request y mergea.
 - Commits pequeños, descriptivos y en español, con prefijo: `feat:`, `fix:`, `docs:`,
   `chore:`, `test:`, `refactor:`.
 - Un commit hace una sola cosa.
@@ -55,6 +66,8 @@ La lógica que no es ni de modelo ni de controlador va en `app/Services`.
 ## 7. Forma de trabajar
 
 - Metodología SCRUM, por sprints. El alcance de cada sprint está en la sección 10 del brief.
-- Claude Code trabaja **por fases**: al terminar cada una se detiene, entrega un resumen y
-  espera aprobación antes de seguir.
+- Claude Code trabaja **por fases**. Al final de cada una entrega un resumen corto con el
+  enlace del pull request y lo que se puede probar en el navegador. Durante el MVP no espera
+  aprobación para mergear si se cumplen las condiciones de la sección 3; después del MVP se
+  detiene y espera aprobación antes de seguir.
 - Las decisiones que no estaban en el brief se anotan en `docs/decisiones.md`.
