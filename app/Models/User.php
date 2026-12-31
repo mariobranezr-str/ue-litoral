@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -58,6 +60,64 @@ class User extends Authenticatable implements PasskeyUser
     protected function email(): Attribute
     {
         return Attribute::set(fn (?string $value) => $value === null ? null : Str::lower($value));
+    }
+
+    /**
+     * Cada cuenta tiene un solo rol. Sin rol, no se concede nada opcional.
+     */
+    public function role(): ?Role
+    {
+        return Role::tryFrom((string) $this->getRoleNames()->first());
+    }
+
+    public function requiresTwoFactor(): bool
+    {
+        return $this->role()?->requiresTwoFactor() ?? false;
+    }
+
+    public function allowsTwoFactor(): bool
+    {
+        return $this->role()?->allowsTwoFactor() ?? false;
+    }
+
+    public function allowsPasskeys(): bool
+    {
+        return $this->role()?->allowsPasskeys() ?? false;
+    }
+
+    public function minimumPasswordLength(): int
+    {
+        return $this->role()?->minimumPasswordLength() ?? Role::STAFF_PASSWORD_LENGTH;
+    }
+
+    public function passwordRule(): Password
+    {
+        $rule = Password::min($this->minimumPasswordLength());
+
+        // En producción se rechazan además las contraseñas aparecidas en filtraciones.
+        return app()->isProduction() ? $rule->uncompromised() : $rule;
+    }
+
+    /**
+     * La persona eligió su propia contraseña: la inicial deja de valer.
+     */
+    public function changePassword(string $password): void
+    {
+        $this->forceFill([
+            'password' => $password,
+            'must_change_password' => false,
+            'password_changed_at' => now(),
+        ])->save();
+    }
+
+    /**
+     * Solo el personal activo recupera por correo; el resto pasa por secretaría.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        if ($this->is_active && $this->role()?->recoversPasswordByEmail()) {
+            parent::sendPasswordResetNotification($token);
+        }
     }
 
     /**

@@ -56,7 +56,7 @@ return [
         'email' => 'Correo electrónico',
         'email_placeholder' => 'nombre@ejemplo.com',
         'submit' => 'Enviar enlace',
-        'help' => 'Si tu cuenta no tiene correo, comunícate con secretaría.',
+        'help' => 'Si eres estudiante o tu cuenta no tiene correo, comunícate con secretaría.',
         'back_to_login' => 'Volver al ingreso',
     ],
 
@@ -77,6 +77,22 @@ return [
         'passkey' => 'Confirmar con passkey',
         'passkey_loading' => 'Confirmando…',
         'separator' => 'o con tu contraseña',
+    ],
+
+    'initial_password' => [
+        'title' => 'Cambia tu contraseña inicial',
+        'description' => 'Elige una que solo tú conozcas para continuar.',
+        'password' => 'Nueva contraseña',
+        'password_confirmation' => 'Repite la contraseña',
+        'submit' => 'Guardar y continuar',
+    ],
+
+    'two_factor_setup' => [
+        'title' => 'Protege tu cuenta',
+        'description' => 'La administración necesita un segundo código para ingresar.',
+        'steps' => 'Instala una aplicación de autenticación en tu celular, por ejemplo Google Authenticator. Después pulsa el botón y escanea el código QR.',
+        'done' => 'Listo. Guarda tus códigos de recuperación antes de continuar: te servirán si pierdes el celular.',
+        'continue' => 'Ir a mi panel',
     ],
 
     'two_factor_challenge' => [
@@ -135,6 +151,7 @@ return [
         'current_password' => 'Contraseña actual',
         'password' => 'Nueva contraseña',
         'password_confirmation' => 'Repite la nueva contraseña',
+        'password_help' => 'Mínimo :min caracteres. No uses tu nombre de usuario.',
         'updated' => 'Tu contraseña se cambió.',
     ],
 
@@ -148,6 +165,7 @@ return [
         'description' => 'Pide un segundo código al ingresar.',
         'enabled_text' => 'Al ingresar te pediremos el código que muestra la aplicación de autenticación de tu celular.',
         'disabled_text' => 'Si lo activas, además de tu contraseña te pediremos un código que genera una aplicación de autenticación en tu celular.',
+        'required_text' => 'Es obligatorio para tu rol. Si cambias de celular, pide ayuda para restablecerlo.',
         'enable' => 'Activar doble factor',
         'disable' => 'Desactivar doble factor',
         'continue_setup' => 'Continuar la activación',

@@ -10,8 +10,6 @@ use RuntimeException;
 
 class SuperadminSeeder extends Seeder
 {
-    private const MIN_PASSWORD_LENGTH = 12;
-
     /**
      * Crea la cuenta del director (brief §3). Se puede ejecutar varias veces: si ya hay
      * un superadmin no toca nada, para no reponer la contraseña inicial.
@@ -27,10 +25,10 @@ class SuperadminSeeder extends Seeder
         /** @var array{username: string, email: string|null, password: string|null} $account */
         $account = config('school.superadmin');
 
-        if (mb_strlen((string) $account['password']) < self::MIN_PASSWORD_LENGTH) {
+        if (mb_strlen((string) $account['password']) < Role::STAFF_PASSWORD_LENGTH) {
             throw new RuntimeException(sprintf(
                 'Define SUPERADMIN_PASSWORD en .env con al menos %d caracteres.',
-                self::MIN_PASSWORD_LENGTH,
+                Role::STAFF_PASSWORD_LENGTH,
             ));
         }
 

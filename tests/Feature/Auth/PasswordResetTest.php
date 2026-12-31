@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,7 +32,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->withRole(Role::Teacher)->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
@@ -42,7 +43,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->withRole(Role::Teacher)->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
@@ -59,7 +60,7 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->withRole(Role::Teacher)->create();
 
         $this->post(route('password.email'), ['email' => $user->email]);
 
@@ -67,8 +68,8 @@ class PasswordResetTest extends TestCase
             $response = $this->post(route('password.update'), [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'otra-clave-larga',
+                'password_confirmation' => 'otra-clave-larga',
             ]);
 
             $response
@@ -81,7 +82,7 @@ class PasswordResetTest extends TestCase
 
     public function test_password_cannot_be_reset_with_invalid_token(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withRole(Role::Teacher)->create();
 
         $response = $this->post(route('password.update'), [
             'token' => 'invalid-token',

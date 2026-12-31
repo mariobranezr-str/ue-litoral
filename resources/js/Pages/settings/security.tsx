@@ -16,6 +16,7 @@ import { useTranslations } from '@/hooks/use-translations';
 // oxfmt-ignore
 type Props = {
     passwordRules: string;
+    minimumLength: number;
 } & ManagePasskeysProps &
     ManageTwoFactorProps;
 
@@ -90,6 +91,11 @@ export default function Security(props: Props) {
                                     passwordrules={props.passwordRules}
                                 />
 
+                                <p className="text-[13px] text-muted-foreground">
+                                    {t('security.password_help', {
+                                        min: props.minimumLength,
+                                    })}
+                                </p>
                                 <InputError message={errors.password} />
                             </div>
 
@@ -127,6 +133,7 @@ export default function Security(props: Props) {
                 canManageTwoFactor={props.canManageTwoFactor}
                 requiresConfirmation={props.requiresConfirmation}
                 twoFactorEnabled={props.twoFactorEnabled}
+                twoFactorRequired={props.twoFactorRequired}
             />
 
             <ManagePasskeys

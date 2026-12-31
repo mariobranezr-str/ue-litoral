@@ -13,6 +13,8 @@ export type Props = {
     canManageTwoFactor?: boolean;
     requiresConfirmation?: boolean;
     twoFactorEnabled?: boolean;
+    twoFactorRequired?: boolean;
+    showHeading?: boolean;
 };
 
 export default function ManageTwoFactor(props: Props) {
@@ -49,30 +51,38 @@ export default function ManageTwoFactor(props: Props) {
 
     return (
         <div className="space-y-6">
-            <Heading
-                variant="small"
-                title={t('two_factor.title')}
-                description={t('two_factor.description')}
-            />
+            {(props.showHeading ?? true) && (
+                <Heading
+                    variant="small"
+                    title={t('two_factor.title')}
+                    description={t('two_factor.description')}
+                />
+            )}
             {twoFactorEnabled ? (
                 <div className="flex flex-col items-start justify-start space-y-4">
                     <p className="text-sm text-muted-foreground">
                         {t('two_factor.enabled_text')}
                     </p>
 
-                    <div className="relative inline">
-                        <Form {...disable.form()}>
-                            {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    {t('two_factor.disable')}
-                                </Button>
-                            )}
-                        </Form>
-                    </div>
+                    {props.twoFactorRequired ? (
+                        <p className="text-sm text-muted-foreground">
+                            {t('two_factor.required_text')}
+                        </p>
+                    ) : (
+                        <div className="relative inline">
+                            <Form {...disable.form()}>
+                                {({ processing }) => (
+                                    <Button
+                                        variant="destructive"
+                                        type="submit"
+                                        disabled={processing}
+                                    >
+                                        {t('two_factor.disable')}
+                                    </Button>
+                                )}
+                            </Form>
+                        </div>
+                    )}
 
                     <TwoFactorRecoveryCodes
                         recoveryCodesList={recoveryCodesList}
@@ -82,9 +92,11 @@ export default function ManageTwoFactor(props: Props) {
                 </div>
             ) : (
                 <div className="flex flex-col items-start justify-start space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                        {t('two_factor.disabled_text')}
-                    </p>
+                    {!props.twoFactorRequired && (
+                        <p className="text-sm text-muted-foreground">
+                            {t('two_factor.disabled_text')}
+                        </p>
+                    )}
 
                     <div>
                         {hasSetupData ? (
