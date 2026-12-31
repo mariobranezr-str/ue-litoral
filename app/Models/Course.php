@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EnrollmentStatus;
 use Database\Factories\CourseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -55,6 +56,24 @@ class Course extends Model
     public function courseSubjects(): HasMany
     {
         return $this->hasMany(CourseSubject::class);
+    }
+
+    /**
+     * Estudiantes que cursan ahora: no cuenta retirados ni trasladados.
+     *
+     * @return HasMany<Enrollment, $this>
+     */
+    public function activeEnrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class)->where('status', EnrollmentStatus::Active);
+    }
+
+    /**
+     * @return HasMany<Enrollment, $this>
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
     }
 
     public function shortName(): string

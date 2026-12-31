@@ -40,7 +40,7 @@ class CourseRequest extends FormRequest
                     ->where('grade_level_id', $this->integer('grade_level_id'))
                     ->ignore($course),
             ],
-            'capacity' => ['nullable', 'integer', 'between:1,99'],
+            'capacity' => ['nullable', 'integer', 'between:1,99', 'min:'.max(1, $course?->activeEnrollments()->count() ?? 1)],
             'homeroom_teacher_id' => ['nullable', 'integer', Rule::in(Teacher::assignableIds([$course?->homeroom_teacher_id]))],
             // Solo al crear: trae las materias y horas de otro curso, sin sus docentes.
             'copy_from' => ['nullable', 'integer', Rule::exists(Course::class, 'id')->where('school_year_id', $yearId)],
@@ -53,6 +53,7 @@ class CourseRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'capacity.min' => __('ui.courses.capacity_taken'),
             'parallel.regex' => __('ui.courses.parallel_format'),
             'parallel.unique' => __('ui.courses.parallel_taken'),
         ];

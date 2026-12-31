@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Teacher;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\SchoolYear;
 use App\Models\Subject;
 use App\Models\User;
@@ -43,6 +44,13 @@ Route::middleware('auth')->group(function () {
                 Route::put('{course}', 'update')->can('update', 'course')->name('update');
                 Route::put('{course}/subjects', 'updateSubjects')->can('update', 'course')->name('subjects');
                 Route::delete('{course}', 'destroy')->can('delete', 'course')->name('destroy');
+            });
+
+            Route::controller(Admin\EnrollmentController::class)->group(function () {
+                Route::get('enrollments', 'index')->can('viewAny', Enrollment::class)->name('enrollments.index');
+                Route::post('students/{student}/enrollment', 'store')->can('create', Enrollment::class)->name('enrollments.store');
+                Route::put('enrollments/{enrollment}', 'update')->can('update', 'enrollment')->name('enrollments.update');
+                Route::put('enrollments/{enrollment}/credentials', 'updateCredentials')->can('update', 'enrollment')->name('enrollments.credentials');
             });
 
             Route::prefix('users')->name('users.')->group(function () {

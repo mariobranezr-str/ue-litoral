@@ -520,6 +520,54 @@ Las escalas cualitativas (`grading_scale_bands`), la escala propia de una materi
 (`course_subjects.grading_scale_id`) y el cierre de trimestres se agregan cuando existan las notas que
 los usan. Abrir una gestión nueva (2028) tampoco está en esta fase.
 
+## 2026-12-31 · Fechas de los trimestres: solo de referencia
+
+Decisión del dueño del proyecto, al estilo de Moodle:
+
+- **Las fechas no bloquean nada.** Sirven para mostrar el trimestre en curso y para proponer o
+  clasificar el trimestre de notas y asistencia. Que una fecha pase no impide ninguna acción.
+- **Solo bloquea el cierre manual del director** (`terms.is_closed`). Un trimestre no se cierra solo,
+  y la administración no puede cerrarlo.
+
+También aceptado por el dueño del proyecto:
+
+- **Reabrir** un trimestre cerrado lo puede hacer solo el director, y queda registrado quién y cuándo.
+- La asistencia de una clase entre dos trimestres cuenta para el **trimestre anterior**.
+
+Se aplica al construir notas y asistencia. El cierre deberá comprobarse en el servidor, en cada acción
+que cambie notas o asistencia de ese trimestre, y ninguna de esas comprobaciones podrá usar
+`starts_on` ni `ends_on`.
+
+## 2026-12-31 · Sprint 1, Fase 7 — Inscripciones
+
+### Inscribir
+Se elige el curso al registrar al estudiante, en un solo paso, o después desde su ficha. Un estudiante
+tiene una sola inscripción por gestión. Queda guardado quién la registró. «Inscripciones» avisa cuántas
+cuentas activas de estudiante aún no tienen curso.
+
+### Cupo
+Si el curso tiene cupo, **no se puede inscribir a nadie más allá de él**: hay que ampliarlo en el curso.
+El cupo tampoco puede bajar de los ya inscritos. Un curso sin cupo no tiene límite.
+
+### Retiros y traslados
+La inscripción no se borra: pasa a «Retirado» o «Trasladado» y libera su lugar. La cuenta no se
+desactiva sola, porque el estudiante puede volver; se desactiva aparte. Sin inscripción activa, el
+estudiante entra a su panel pero no ve materias.
+
+### Entrega de credenciales
+Se marca a mano, con opción de deshacer. Restablecer la contraseña la devuelve a «Por entregar», porque
+hay una contraseña nueva que entregar.
+
+### Cifras del panel
+«Estudiantes inscritos» cuenta inscripciones activas de la gestión, no cuentas. «Docentes» cuenta
+cuentas activas.
+
+### Datos de ejemplo
+`DemoDataSeeder` crea el colegio ficticio: 642 estudiantes, 38 docentes y 24 cursos. Tiene la misma
+protección que las cuentas de ejemplo: fuera de local se niega antes de crear nada, `db:seed` no lo
+llama y una prueba lo comprueba. Solo completa lo que falta; no cambia ni borra lo existente. Los
+nombres son combinaciones inventadas y no se cargan teléfonos, para no usar el número de nadie.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30

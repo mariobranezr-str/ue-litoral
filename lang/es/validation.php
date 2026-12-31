@@ -162,6 +162,7 @@ return [
     'attributes' => [
         'capacity' => 'cupo',
         'color' => 'color',
+        'course_id' => 'curso',
         'copy_from' => 'curso de origen',
         'decimals' => 'decimales',
         'ends_on' => 'fin de la gestión',

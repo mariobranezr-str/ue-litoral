@@ -13,9 +13,16 @@ type Course = {
     color: SubjectColor;
     course: string;
     weekly_hours: number;
+    students: number;
 };
 
-export default function TeacherDashboard({ courses }: { courses: Course[] }) {
+export default function TeacherDashboard({
+    courses,
+    students,
+}: {
+    courses: Course[];
+    students: number;
+}) {
     const { t } = useTranslations();
     const { auth } = usePage().props;
 
@@ -25,7 +32,10 @@ export default function TeacherDashboard({ courses }: { courses: Course[] }) {
             subtitle={t('panel.year')}
         >
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-                <StatTile label={t('teacher_panel.students')} />
+                <StatTile
+                    label={t('teacher_panel.students')}
+                    value={students || null}
+                />
                 <StatTile label={t('teacher_panel.to_review')} />
                 <StatTile label={t('teacher_panel.assignments')} />
                 <StatTile label={t('teacher_panel.attendance')} />
@@ -50,6 +60,12 @@ export default function TeacherDashboard({ courses }: { courses: Course[] }) {
                                     {course.course}
                                 </span>
                                 <span className="text-sm text-muted-foreground">
+                                    {course.students === 1
+                                        ? t('teacher_panel.course_students_one')
+                                        : t('teacher_panel.course_students', {
+                                              count: course.students,
+                                          })}
+                                    {' · '}
                                     {t('teacher_panel.weekly_hours', {
                                         hours: course.weekly_hours,
                                     })}

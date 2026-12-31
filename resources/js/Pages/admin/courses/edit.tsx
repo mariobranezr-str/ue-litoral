@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import ConfirmAction from '@/components/confirm-action';
 import CourseFields from '@/components/course-fields';
 import CourseSubjectsForm from '@/components/course-subjects-form';
@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
 import { destroy, index, update } from '@/routes/admin/courses';
+import { edit as editUser } from '@/routes/admin/users';
 import type { CourseFormData, GradeLevelOption, TeacherOption } from '@/types';
 
 export default function EditCourse({
@@ -15,11 +16,15 @@ export default function EditCourse({
     gradeLevels,
     teachers,
     subjects,
+    students,
+    canDelete,
 }: {
     course: CourseFormData & { id: number; name: string };
     gradeLevels: GradeLevelOption[];
     teachers: TeacherOption[];
     subjects: CourseSubjectRow[];
+    students: { user_id: number; name: string }[];
+    canDelete: boolean;
 }) {
     const { t } = useTranslations();
 
@@ -32,12 +37,14 @@ export default function EditCourse({
                     ?.name ?? ''
             }
             action={
-                <ConfirmAction
-                    destructive
-                    form={destroy.form(course.id)}
-                    label={t('courses.delete')}
-                    text={t('courses.delete_text', { name: course.name })}
-                />
+                canDelete && (
+                    <ConfirmAction
+                        destructive
+                        form={destroy.form(course.id)}
+                        label={t('courses.delete')}
+                        text={t('courses.delete_text', { name: course.name })}
+                    />
+                )
             }
         >
             <div className="grid items-start gap-6 xl:grid-cols-3">
@@ -85,6 +92,34 @@ export default function EditCourse({
                         subjects={subjects}
                         teachers={teachers}
                     />
+                </section>
+
+                <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6 xl:order-3 xl:col-span-3">
+                    <h2 className="text-[22px] leading-tight font-bold">
+                        {t('courses.students')}
+                        {students.length > 0 && ` (${students.length})`}
+                    </h2>
+                    {students.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            {t('courses.students_empty')}
+                        </p>
+                    ) : (
+                        <ol className="gap-x-8 sm:columns-2 xl:columns-3">
+                            {students.map((student) => (
+                                <li
+                                    key={student.user_id}
+                                    className="break-inside-avoid"
+                                >
+                                    <Link
+                                        href={editUser(student.user_id)}
+                                        className="flex min-h-11 items-center border-b hover:underline"
+                                    >
+                                        {student.name}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ol>
+                    )}
                 </section>
             </div>
         </PanelPage>

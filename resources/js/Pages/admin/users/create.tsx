@@ -1,22 +1,26 @@
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import AccountFields from '@/components/account-fields';
+import CourseOptions from '@/components/course-options';
 import InputError from '@/components/input-error';
 import PanelPage from '@/components/panel-page';
+import SelectField from '@/components/select-field';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
 import { create, index, store } from '@/routes/admin/users';
-import type { Role } from '@/types';
+import type { CourseOption, Role } from '@/types';
 
 export default function CreateUser({
     roles,
     initialRole,
+    courses,
 }: {
     roles: Role[];
     initialRole: Role;
+    courses: CourseOption[];
 }) {
     const { t } = useTranslations();
     const [role, setRole] = useState(initialRole);
@@ -60,6 +64,22 @@ export default function CreateUser({
                         </div>
 
                         <AccountFields role={role} errors={errors} />
+
+                        {role === 'student' && courses.length > 0 && (
+                            <div className="border-t pt-5 sm:max-w-sm">
+                                <SelectField
+                                    name="course_id"
+                                    label={t('enrollments.course_optional')}
+                                    help={t('enrollments.course_help')}
+                                    error={errors.course_id}
+                                >
+                                    <option value="">
+                                        {t('enrollments.course_none')}
+                                    </option>
+                                    <CourseOptions courses={courses} />
+                                </SelectField>
+                            </div>
+                        )}
 
                         <div className="flex flex-wrap gap-3">
                             <Button disabled={processing}>

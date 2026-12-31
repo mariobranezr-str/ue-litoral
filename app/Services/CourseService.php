@@ -7,10 +7,46 @@ use App\Models\CourseSubject;
 use App\Models\SchoolYear;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class CourseService
 {
+    /**
+     * Cursos de la gestión con sus totales, de 1.º de primaria a 6.º de secundaria.
+     *
+     * @return Collection<int, Course>
+     */
+    public function forYear(SchoolYear $year): Collection
+    {
+        return $year->courses()
+            ->with(['gradeLevel', 'homeroomTeacher.user'])
+            ->withCount([
+                'courseSubjects',
+                'courseSubjects as unassigned_count' => fn (Builder $query) => $query->whereNull('teacher_id'),
+                'activeEnrollments',
+            ])
+            ->get()
+            ->sortBy(fn (Course $course) => sprintf('%02d%s', $course->gradeLevel->position, $course->parallel))
+            ->values();
+    }
+
+    /**
+     * Para elegir curso en una lista. `available` es nulo si el curso no tiene cupo definido.
+     *
+     * @return Collection<int, array{id: int, name: string, available: int|null}>
+     */
+    public function options(?SchoolYear $year): Collection
+    {
+        return $year === null ? collect() : $this->forYear($year)->map(fn (Course $course) => [
+            'id' => $course->id,
+            'name' => $course->shortName(),
+            'available' => $course->capacity === null
+                ? null
+                : max(0, $course->capacity - (int) $course->getAttribute('active_enrollments_count')),
+        ]);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

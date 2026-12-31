@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     CalendarRange,
+    ClipboardList,
     LayoutGrid,
     School,
     Users,
@@ -21,6 +22,7 @@ import {
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as coursesIndex } from '@/routes/admin/courses';
+import { index as enrollmentsIndex } from '@/routes/admin/enrollments';
 import { edit as schoolYear } from '@/routes/admin/school-year';
 import { index as subjectsIndex } from '@/routes/admin/subjects';
 import { index as usersIndex } from '@/routes/admin/users';
@@ -41,6 +43,11 @@ const administration: NavItem[] = [
         href: usersIndex(),
         icon: Users,
         hasSubpages: true,
+    },
+    {
+        title: 'nav.enrollments',
+        href: enrollmentsIndex(),
+        icon: ClipboardList,
     },
     {
         title: 'nav.courses',

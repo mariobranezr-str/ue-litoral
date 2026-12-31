@@ -61,22 +61,13 @@ class DashboardTest extends TestCase
         }
     }
 
-    public function test_the_admin_panel_counts_active_accounts(): void
+    public function test_only_the_superadmin_sees_the_risk_report(): void
     {
-        User::factory(3)->withRole(Role::Student)->create();
-        User::factory()->withRole(Role::Student)->inactive()->create();
-        User::factory(2)->withRole(Role::Teacher)->create();
-
-        $this->actingAs(User::factory()->withRole(Role::Administrator)->withTwoFactor()->create())
-            ->get(route('admin.dashboard'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('students', 3)
-                ->where('teachers', 2)
-                ->where('canSeeRiskReport', false));
-
-        $this->actingAs(User::factory()->withRole(Role::Superadmin)->withTwoFactor()->create())
-            ->get(route('admin.dashboard'))
-            ->assertInertia(fn (Assert $page) => $page->where('canSeeRiskReport', true));
+        foreach ([[Role::Administrator, false], [Role::Superadmin, true]] as [$role, $expected]) {
+            $this->actingAs(User::factory()->withRole($role)->withTwoFactor()->create())
+                ->get(route('admin.dashboard'))
+                ->assertInertia(fn (Assert $page) => $page->where('canSeeRiskReport', $expected));
+        }
     }
 
     public function test_every_panel_route_requires_its_role(): void

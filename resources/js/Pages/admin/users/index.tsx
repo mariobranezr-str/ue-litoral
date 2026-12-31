@@ -1,6 +1,8 @@
 import { Form, Link } from '@inertiajs/react';
 import { Plus, Search } from 'lucide-react';
 import type { ChangeEvent } from 'react';
+import Pagination from '@/components/pagination';
+import type { Paginated } from '@/components/pagination';
 import PanelPage from '@/components/panel-page';
 import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -12,14 +14,7 @@ import { create, edit, index } from '@/routes/admin/users';
 import type { AccountStatus, AccountSummary, Role } from '@/types';
 
 type Props = {
-    users: {
-        data: AccountSummary[];
-        total: number;
-        current_page: number;
-        last_page: number;
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    users: Paginated<AccountSummary>;
     roles: Role[];
     filters: { search: string; role: string; status: string };
 };
@@ -89,6 +84,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                                 {t(`users.statuses.${status}`)}
                             </option>
                         ))}
+                        <option value="unenrolled">
+                            {t('users.unenrolled')}
+                        </option>
                     </NativeSelect>
                     <Button variant="outline" className="h-12">
                         <Search />
@@ -182,41 +180,9 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                     </table>
                 )}
 
-                {users.last_page > 1 && (
-                    <nav
-                        aria-label={t('users.pages')}
-                        className="flex flex-wrap items-center justify-between gap-3"
-                    >
-                        <PageLink
-                            href={users.prev_page_url}
-                            label={t('users.previous')}
-                        />
-                        <span className="text-sm text-muted-foreground">
-                            {t('users.page', {
-                                page: users.current_page,
-                                last: users.last_page,
-                            })}
-                        </span>
-                        <PageLink
-                            href={users.next_page_url}
-                            label={t('users.next')}
-                        />
-                    </nav>
-                )}
+                <Pagination page={users} />
             </section>
         </PanelPage>
-    );
-}
-
-function PageLink({ href, label }: { href: string | null; label: string }) {
-    return href ? (
-        <Button variant="outline" asChild>
-            <Link href={href}>{label}</Link>
-        </Button>
-    ) : (
-        <Button variant="outline" disabled>
-            {label}
-        </Button>
     );
 }
 

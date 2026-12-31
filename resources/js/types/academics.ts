@@ -18,3 +18,22 @@ export type CourseFormData = {
     capacity: number | null;
     homeroom_teacher_id: number | null;
 };
+
+export type CourseOption = {
+    id: number;
+    name: string;
+    /** Nulo cuando el curso no tiene cupo definido. */
+    available: number | null;
+};
+
+export type EnrollmentStatus = 'active' | 'withdrawn' | 'transferred';
+
+export type EnrollmentSummary = {
+    id: number;
+    user_id: number;
+    name: string;
+    course: string;
+    enrolled_on: string;
+    status: EnrollmentStatus;
+    credentials_delivered: boolean;
+};

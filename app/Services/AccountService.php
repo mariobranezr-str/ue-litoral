@@ -86,6 +86,9 @@ class AccountService
                 'remember_token' => Str::random(60),
             ])->save();
 
+            // Hay una contraseña nueva que entregar a la familia.
+            $user->student?->currentEnrollment()?->update(['credentials_delivered_at' => null]);
+
             if ($user->email !== null) {
                 $this->passwords->deleteToken($user);
             }
