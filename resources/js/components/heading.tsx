@@ -7,9 +7,11 @@ export default function Heading({
     description?: string;
     variant?: 'default' | 'small';
 }) {
+    const Title = variant === 'small' ? 'h2' : 'h1';
+
     return (
         <header className={variant === 'small' ? '' : 'mb-8 space-y-0.5'}>
-            <h2
+            <Title
                 className={
                     variant === 'small'
                         ? 'mb-0.5 text-lg font-bold'
@@ -17,7 +19,7 @@ export default function Heading({
                 }
             >
                 {title}
-            </h2>
+            </Title>
             {description && (
                 <p className="text-sm text-muted-foreground">{description}</p>
             )}

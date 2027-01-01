@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
+import { toast } from 'sonner';
 import { useTranslations } from '@/hooks/use-translations';
 
 export type Props = {
@@ -36,11 +37,13 @@ export default function ManagePasskeys(props: Props) {
     const handleDelete = (id: number, onError: () => void) => {
         router.delete(destroy.url(id), {
             preserveScroll: true,
+            onSuccess: () => toast.success(t('passkeys.removed')),
             onError,
         });
     };
 
     const handleRegisterSuccess = () => {
+        toast.success(t('passkeys.registered'));
         router.reload();
     };
 

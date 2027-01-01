@@ -3,7 +3,6 @@ import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { useTranslations } from '@/hooks/use-translations';
 import { logout } from '@/routes';
 import { update } from '@/routes/initial-password';
@@ -76,9 +75,8 @@ export default function InitialPassword({
                             type="submit"
                             size="lg"
                             className="w-full"
-                            disabled={processing}
+                            loading={processing}
                         >
-                            {processing && <Spinner />}
                             {t('initial_password.submit')}
                         </Button>
                     </>

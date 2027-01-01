@@ -62,7 +62,7 @@ export default function ConfirmAction({
                                 variant={
                                     destructive ? 'destructive' : 'default'
                                 }
-                                disabled={processing}
+                                loading={processing}
                             >
                                 {label}
                             </Button>

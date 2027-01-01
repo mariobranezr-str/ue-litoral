@@ -1,6 +1,8 @@
 import { Link, useForm } from '@inertiajs/react';
+import { BookOpen } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { TeacherOptions } from '@/components/course-fields';
+import EmptyState from '@/components/empty-state';
 import InputError from '@/components/input-error';
 import SubjectDot from '@/components/subject-dot';
 import { Button } from '@/components/ui/button';
@@ -78,14 +80,18 @@ export default function CourseSubjectsForm({
 
     if (subjects.length === 0) {
         return (
-            <div className="flex flex-col items-start gap-3 rounded-md bg-background p-4">
-                <p className="text-[15px]">{t('courses.subjects_empty')}</p>
-                <Button variant="outline" asChild>
-                    <Link href={subjectsIndex()}>
-                        {t('courses.go_to_subjects')}
-                    </Link>
-                </Button>
-            </div>
+            <EmptyState
+                icon={BookOpen}
+                title={t('courses.no_subjects')}
+                text={t('courses.subjects_empty')}
+                action={
+                    <Button variant="outline" asChild>
+                        <Link href={subjectsIndex()}>
+                            {t('courses.go_to_subjects')}
+                        </Link>
+                    </Button>
+                }
+            />
         );
     }
 
@@ -199,7 +205,7 @@ export default function CourseSubjectsForm({
             </ul>
 
             <div className="flex flex-wrap items-center gap-4">
-                <Button disabled={form.processing || !form.isDirty}>
+                <Button loading={form.processing} disabled={!form.isDirty}>
                     {t('courses.save_subjects')}
                 </Button>
                 <p role="status" className="text-sm text-muted-foreground">

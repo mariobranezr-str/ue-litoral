@@ -5,7 +5,6 @@ import { KeyRound } from 'lucide-react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Spinner } from '@/components/ui/spinner';
 import { translatePasskeyError } from '@/lib/passkey-errors';
 import { useTranslations } from '@/hooks/use-translations';
 
@@ -63,9 +62,9 @@ export default function PasskeyVerify({
                     variant="outline"
                     className="w-full"
                     onClick={verify}
-                    disabled={isLoading}
+                    loading={isLoading}
                 >
-                    {isLoading ? <Spinner /> : <KeyRound aria-hidden="true" />}
+                    <KeyRound aria-hidden="true" />
                     {isLoading ? loadingLabel : label}
                 </Button>
                 {error && (

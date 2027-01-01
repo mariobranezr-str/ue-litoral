@@ -33,7 +33,7 @@ export default function DemoLogin() {
                                 <Button
                                     variant="outline"
                                     className="w-full justify-start px-3 text-foreground"
-                                    disabled={processing}
+                                    loading={processing}
                                     data-test={`demo-${role}`}
                                 >
                                     <Icon aria-hidden="true" />
