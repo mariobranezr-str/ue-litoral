@@ -20,6 +20,8 @@ defecto) todo funciona completo.
 Siguen activos: los permisos por rol, el límite de intentos de ingreso, las contraseñas cifradas y
 las validaciones.
 
+Para publicarla en un servidor: `docs/despliegue.md`.
+
 ## Encenderla en local
 
 1. En `.env`: `APP_DEMO=true`, y `SUPERADMIN_PASSWORD` y `DEMO_USERS_PASSWORD` con 12 caracteres o más.

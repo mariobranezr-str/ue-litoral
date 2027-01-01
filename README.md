@@ -65,6 +65,7 @@ docker compose exec app php artisan db:seed --class=DemoDataSeeder
 ```
 
 Para mostrar el sistema a un cliente, sin doble factor y con acceso rápido por rol: `docs/demo.md`.
+Para publicarlo en un servidor: `docs/despliegue.md`.
 
 Cómo comprobar que todo funciona y qué hacer si algo falla: `docs/entorno-local.md`.
 

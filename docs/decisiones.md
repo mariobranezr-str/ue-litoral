@@ -634,6 +634,15 @@ Si no, pide confirmación a una persona; la tarea de cada noche se niega.
 Ya no responde 404: usa los valores del diseño y deja una advertencia en el log, una vez por hora.
 Esto reemplaza lo anotado en la Fase 8.
 
+### Despliegue en un servidor con Docker
+La guía está en `docs/despliegue.md`. El hosting no está elegido: la configuración sirve para
+cualquier VPS, y la guía anota qué cambiaría con Render + Neon.
+
+- Delante de Nginx (brief §12) va **Caddy**, solo para conseguir y renovar el certificado HTTPS.
+- El compose fija `APP_DEBUG=false`: un error en `.env.production` no puede mostrar detalles internos.
+- La imagen no contiene secretos, pruebas ni herramientas de desarrollo, y PHP corre sin privilegios.
+- Los respaldos automáticos (brief §13) quedan para la versión segura; la demo no los necesita.
+
 ### Pendiente para la versión segura (después de vender)
 - Passkey como método principal del doble factor.
 - La aplicación de autenticación como respaldo.
