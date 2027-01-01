@@ -688,6 +688,16 @@ WhatsApp lee los datos del HTML y necesita que `APP_URL` tenga el dominio públi
 
 ---
 
+## 2027-01-01 · Próximo sprint — Rediseño de la interfaz
+
+El próximo sprint se dedicará a **rediseñar la interfaz para hacerla más intuitiva**. Los mockups
+de `design/pantallas` se actualizarán **antes de empezar**.
+
+*Hasta entonces:* no se hacen cambios grandes de diseño en los paneles. Solo entran la auditoría
+de interfaz (PR #15, ya en `main`) y el botón de WhatsApp.
+
+---
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
