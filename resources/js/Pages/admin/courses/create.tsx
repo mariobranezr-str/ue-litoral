@@ -27,7 +27,7 @@ export default function CreateCourse({
         >
             <Form
                 {...store.form()}
-                className="flex max-w-3xl flex-col gap-6 rounded-xl border bg-card p-4 sm:p-6"
+                className="flex max-w-3xl flex-col gap-6 rounded-xl bg-card p-4 sm:p-6"
             >
                 {({ processing, errors }) => (
                     <>
@@ -59,7 +59,7 @@ export default function CreateCourse({
                             )}
                         </div>
                         <div className="flex flex-wrap gap-3">
-                            <Button disabled={processing}>
+                            <Button loading={processing}>
                                 {t('courses.create')}
                             </Button>
                             <Button variant="secondary" asChild>

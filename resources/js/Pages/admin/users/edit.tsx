@@ -1,15 +1,20 @@
 import { Form, Link } from '@inertiajs/react';
+import { BookOpen } from 'lucide-react';
 import AccountFields from '@/components/account-fields';
 import ConfirmAction from '@/components/confirm-action';
 import CredentialsDialog from '@/components/credentials-dialog';
 import EnrollmentSection from '@/components/enrollment-section';
 import type { StudentEnrollment } from '@/components/enrollment-section';
+import EmptyState from '@/components/empty-state';
 import PanelPage from '@/components/panel-page';
 import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes/admin';
-import { edit as editCourse } from '@/routes/admin/courses';
+import {
+    edit as editCourse,
+    index as courseList,
+} from '@/routes/admin/courses';
 import {
     index,
     password,
@@ -59,7 +64,7 @@ export default function EditUser({
             <CredentialsDialog />
 
             <div className="grid items-start gap-6 xl:grid-cols-3">
-                <section className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">
+                <section className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-4 sm:p-6 xl:col-span-2">
                     <h2 className="text-[22px] leading-tight font-bold">
                         {t('users.data')}
                     </h2>
@@ -78,7 +83,7 @@ export default function EditUser({
                                 />
                                 <Button
                                     className="self-start"
-                                    disabled={processing}
+                                    loading={processing}
                                 >
                                     {t('common.save')}
                                 </Button>
@@ -87,7 +92,7 @@ export default function EditUser({
                     </Form>
                 </section>
 
-                <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6">
+                <section className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4 sm:p-6">
                     <h2 className="text-[22px] leading-tight font-bold">
                         {t('users.access')}
                     </h2>
@@ -142,14 +147,22 @@ export default function EditUser({
                 )}
 
                 {assignments && (
-                    <section className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">
+                    <section className="flex min-w-0 flex-col gap-3 rounded-xl bg-card p-4 sm:p-6 xl:col-span-2">
                         <h2 className="text-[22px] leading-tight font-bold">
                             {t('users.assignments')}
                         </h2>
                         {assignments.length === 0 ? (
-                            <p className="text-sm text-muted-foreground">
-                                {t('users.assignments_empty')}
-                            </p>
+                            <EmptyState
+                                icon={BookOpen}
+                                text={t('users.assignments_empty')}
+                                action={
+                                    <Button variant="outline" asChild>
+                                        <Link href={courseList()}>
+                                            {t('users.go_to_courses')}
+                                        </Link>
+                                    </Button>
+                                }
+                            />
                         ) : (
                             <ul>
                                 {assignments.map((item) => (

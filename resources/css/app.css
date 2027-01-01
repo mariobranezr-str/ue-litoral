@@ -14,6 +14,9 @@
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-heading: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif;
 
+    /* Los diseños usan 400, 600 y 700: el peso medio no descarga otra fuente. */
+    --font-weight-medium: 600;
+
     /* Brief §11: 12 px en botones e inputs, 20-24 en tarjetas, 28 en bloques. */
     --radius-sm: 0.5rem;
     --radius-md: 0.75rem;
@@ -23,7 +26,7 @@
 
     --color-navy: #0a1a2f;
     --color-turquoise: #1bc5c9;
-    --color-turquoise-text: #0b7f86;
+    --color-turquoise-text: #0a757c;
     --color-turquoise-light: #8fe6e8;
 
     --color-success: #d9f5f6;
@@ -168,6 +171,21 @@
     background: rgb(10 26 47 / 0.6);
     border: 1px solid rgb(255 255 255 / 0.22);
     backdrop-filter: blur(14px);
+}
+
+/* Hueco para el aviso de demostración, con el color de lo último que se ve en cada pantalla. */
+.is-demo
+    :is(
+        [data-slot='sidebar-inset'],
+        [data-auth] > main,
+        footer,
+        [data-slot='sidebar-footer']
+    ) {
+    padding-bottom: 3.5rem;
+}
+
+#app:not(:empty) ~ #landing-shell {
+    display: none;
 }
 
 /* Los enlaces del menú de la landing bajan hasta la sección sin que la barra la tape. */

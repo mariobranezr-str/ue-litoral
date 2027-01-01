@@ -1,9 +1,10 @@
 import { Form, Link } from '@inertiajs/react';
-import { Plus, Search } from 'lucide-react';
+import { ClipboardList, Plus, Search, SearchX } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import EnrollmentsTable from '@/components/enrollments-table';
 import Pagination from '@/components/pagination';
 import type { Paginated } from '@/components/pagination';
+import EmptyState from '@/components/empty-state';
 import PanelPage from '@/components/panel-page';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -74,7 +75,7 @@ export default function Enrollments({
                 </div>
             )}
 
-            <section className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6">
+            <section className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-4 sm:p-6">
                 <Form
                     key={filtered ? 'filtered' : 'all'}
                     {...index.form()}
@@ -152,7 +153,7 @@ export default function Enrollments({
                                   total: enrollments.total,
                               })}
                     </p>
-                    {filtered && (
+                    {filtered && enrollments.data.length > 0 && (
                         <Button variant="link" className="px-0" asChild>
                             <Link href={index()}>{t('users.clear')}</Link>
                         </Button>
@@ -162,9 +163,30 @@ export default function Enrollments({
                 {enrollments.data.length > 0 ? (
                     <EnrollmentsTable enrollments={enrollments.data} actions />
                 ) : (
-                    <p className="rounded-md bg-background p-4 text-[15px]">
-                        {t(filtered ? 'enrollments.none' : 'enrollments.empty')}
-                    </p>
+                    <EmptyState
+                        icon={filtered ? SearchX : ClipboardList}
+                        title={filtered ? t('common.no_results') : undefined}
+                        text={t(
+                            filtered ? 'enrollments.none' : 'enrollments.empty',
+                        )}
+                        action={
+                            <Button variant="outline" asChild>
+                                {filtered ? (
+                                    <Link href={index()}>
+                                        {t('users.clear')}
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        href={create({
+                                            query: { role: 'student' },
+                                        })}
+                                    >
+                                        {t('enrollments.new')}
+                                    </Link>
+                                )}
+                            </Button>
+                        }
+                    />
                 )}
 
                 <Pagination page={enrollments} />

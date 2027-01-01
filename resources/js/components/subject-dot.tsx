@@ -10,6 +10,16 @@ export const subjectColors: Record<SubjectColor, string> = {
     brown: 'bg-warning-foreground',
 };
 
+/** Franja superior de las tarjetas de curso. */
+export const subjectBorders: Record<SubjectColor, string> = {
+    blue: 'border-t-primary',
+    turquoise: 'border-t-turquoise',
+    teal: 'border-t-turquoise-text',
+    graphite: 'border-t-foreground',
+    navy: 'border-t-navy',
+    brown: 'border-t-warning-foreground',
+};
+
 /** Color de la materia. Es un refuerzo: el nombre siempre va escrito al lado. */
 export default function SubjectDot({
     color,

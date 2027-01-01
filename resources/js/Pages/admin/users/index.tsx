@@ -1,8 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, SearchX } from 'lucide-react';
 import type { ChangeEvent } from 'react';
 import Pagination from '@/components/pagination';
 import type { Paginated } from '@/components/pagination';
+import EmptyState from '@/components/empty-state';
 import PanelPage from '@/components/panel-page';
 import StatusBadge from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
@@ -42,7 +43,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                 </Button>
             }
         >
-            <section className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6">
+            <section className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-4 sm:p-6">
                 <Form
                     // Al quitar los filtros, los campos vuelven a su valor inicial.
                     key={filtered ? 'filtered' : 'all'}
@@ -100,7 +101,7 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                             ? t('users.total_one')
                             : t('users.total', { total: users.total })}
                     </p>
-                    {filtered && (
+                    {filtered && users.data.length > 0 && (
                         <Button variant="link" className="px-0" asChild>
                             <Link href={index()}>{t('users.clear')}</Link>
                         </Button>
@@ -108,9 +109,17 @@ export default function UsersIndex({ users, roles, filters }: Props) {
                 </div>
 
                 {users.data.length === 0 ? (
-                    <p className="rounded-md bg-background p-4 text-[15px]">
-                        {filtered ? t('users.none') : t('panel.empty')}
-                    </p>
+                    // Sin filtros siempre hay al menos una cuenta: la de quien mira.
+                    <EmptyState
+                        icon={SearchX}
+                        title={t('common.no_results')}
+                        text={t('users.none')}
+                        action={
+                            <Button variant="outline" asChild>
+                                <Link href={index()}>{t('users.clear')}</Link>
+                            </Button>
+                        }
+                    />
                 ) : (
                     <table className="w-full text-[15px]">
                         <thead>
