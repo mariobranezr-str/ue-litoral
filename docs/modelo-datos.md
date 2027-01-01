@@ -985,6 +985,7 @@ erDiagram
         string contact_email
         string currency "BOB"
         string timezone
+        boolean is_demo "solo la escribe demo:reset"
     }
     USERS ||--o{ NEWS_POSTS : "publica"
 ```

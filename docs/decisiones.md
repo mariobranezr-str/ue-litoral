@@ -613,6 +613,38 @@ ningún sprint, así que queda como pregunta para el dueño del proyecto.
 Con `prefers-reduced-motion: reduce` se detienen el carrusel, el globo, el anillo, las tarjetas,
 los fondos, los efectos con el mouse y el scroll, y el desplazamiento suave de los enlaces.
 
+## 2026-12-31 · Versión beta de demostración
+
+Pedida por el dueño del proyecto antes del Sprint 2, para mostrar el sistema a posibles clientes.
+Cómo se usa: `docs/demo.md`.
+
+### La seguridad se apaga con una variable
+`APP_DEMO` se consulta en `App\Support\Demo`. Las rutas, las pantallas y las reglas de seguridad
+siguen en el código. Un valor mal escrito cuenta como apagado.
+
+### Acceso rápido sin contraseñas en el navegador
+Los botones envían un rol, no un usuario ni una contraseña, y el servidor abre la cuenta de ejemplo.
+Si una visita desactivó esa cuenta, el botón la reactiva.
+
+### El reinicio no puede borrar una base real por descuido
+`demo:reset` exige `APP_DEMO=true` y una base vacía o marcada como demo (`school_profile.is_demo`).
+Si no, pide confirmación a una persona; la tarea de cada noche se niega.
+
+### Portada sin datos del colegio
+Ya no responde 404: usa los valores del diseño y deja una advertencia en el log, una vez por hora.
+Esto reemplaza lo anotado en la Fase 8.
+
+### Pendiente para la versión segura (después de vender)
+- Passkey como método principal del doble factor.
+- La aplicación de autenticación como respaldo.
+- «Recordar este dispositivo por 30 días».
+
+### Respuestas del dueño del proyecto para el Sprint 2
+- Habrá pantalla para editar noticias (con imagen, borrador o publicada) y datos del colegio, solo
+  para superadmin y administrador, como una fase corta del Sprint 2.
+- Las fechas de los trimestres de 2027 siguen provisionales hasta el calendario oficial.
+- El plan del Sprint 2 está propuesto y **aún no aprobado**.
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
