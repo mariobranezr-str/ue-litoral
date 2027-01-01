@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Demo;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +19,7 @@ class EnsurePasswordChanged
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->must_change_password || $request->routeIs(self::ALLOWED)) {
+        if (Demo::enabled() || ! $request->user()?->must_change_password || $request->routeIs(self::ALLOWED)) {
             return $next($request);
         }
 

@@ -64,6 +64,8 @@ Para trabajar con el colegio ficticio completo (642 estudiantes, 38 docentes y 2
 docker compose exec app php artisan db:seed --class=DemoDataSeeder
 ```
 
+Para mostrar el sistema a un cliente, sin doble factor y con acceso rápido por rol: `docs/demo.md`.
+
 Cómo comprobar que todo funciona y qué hacer si algo falla: `docs/entorno-local.md`.
 
 ## Comandos de uso diario

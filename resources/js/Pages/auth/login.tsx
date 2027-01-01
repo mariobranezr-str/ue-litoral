@@ -1,4 +1,5 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
+import DemoLogin from '@/components/demo-login';
 import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
@@ -20,12 +21,15 @@ type Props = {
 
 export default function Login({ status, canResetPassword }: Props) {
     const { t } = useTranslations();
+    const { demo } = usePage().props;
 
     return (
         <>
             <Head title={t('login.title')} />
 
             <StatusMessage message={status} />
+
+            {demo && <DemoLogin />}
 
             <Form
                 {...store.form()}
@@ -108,16 +112,20 @@ export default function Login({ status, canResetPassword }: Props) {
                 )}
             </Form>
 
-            <PasskeyVerify
-                label={t('passkeys.login')}
-                loadingLabel={t('passkeys.login_loading')}
-                separator={t('passkeys.login_separator')}
-                separatorPosition="above"
-            />
+            {!demo && (
+                <>
+                    <PasskeyVerify
+                        label={t('passkeys.login')}
+                        loadingLabel={t('passkeys.login_loading')}
+                        separator={t('passkeys.login_separator')}
+                        separatorPosition="above"
+                    />
 
-            <p className="rounded-md bg-muted px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground">
-                {t('login.help')}
-            </p>
+                    <p className="rounded-md bg-muted px-3.5 py-3 text-[13px] leading-relaxed text-muted-foreground">
+                        {t('login.help')}
+                    </p>
+                </>
+            )}
         </>
     );
 }

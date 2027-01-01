@@ -26,7 +26,14 @@
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
     </head>
-    <body class="font-sans antialiased">
+    <body @class(['font-sans antialiased', 'pb-12' => App\Support\Demo::enabled()])>
         <x-inertia::app />
+
+        {{-- Fuera de React: sale en todas las páginas, también en las de error. --}}
+        @if (App\Support\Demo::enabled())
+            <p role="note" class="pointer-events-none fixed bottom-2.5 left-1/2 z-40 -translate-x-1/2 rounded-full border border-warning-foreground/30 bg-warning px-4 py-1.5 text-center text-[13px] font-semibold whitespace-nowrap text-warning-foreground shadow-md">
+                {{ __('ui.demo.notice') }}
+            </p>
+        @endif
     </body>
 </html>

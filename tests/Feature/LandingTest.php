@@ -15,6 +15,7 @@ use Database\Seeders\SchoolProfileSeeder;
 use Database\Seeders\SchoolYear2027Seeder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -78,6 +79,22 @@ class LandingTest extends TestCase
             ->where('news.1.date', '5 de abril de 2027')
             ->where('news.2.date', '23 de marzo de 2027')
             ->missing('news.0.author_id'));
+    }
+
+    public function test_without_school_data_it_shows_the_defaults_and_warns_once(): void
+    {
+        SchoolProfile::query()->delete();
+        Log::spy();
+
+        foreach (range(1, 2) as $visit) {
+            $this->get(route('home'))->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('school.name', 'U.E. Litoral')
+                ->where('school.founded_year', 1985)
+                ->where('figures.years', 42));
+        }
+
+        Log::shouldHaveReceived('warning')->once();
+        $this->assertSame(0, SchoolProfile::count());
     }
 
     public function test_the_school_has_a_single_profile(): void
