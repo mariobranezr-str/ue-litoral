@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role as RoleModel;
 
 /**
- * El colegio ficticio completo: 642 estudiantes, 38 docentes y 24 cursos (brief §11). Solo en local.
+ * El colegio ficticio completo: 642 estudiantes, 38 docentes y 24 cursos (brief §11). Solo en local o con APP_DEMO=true.
  * Completa lo que falta para llegar a esas cifras; no borra ni modifica lo que ya existe.
  */
 class DemoDataSeeder extends Seeder
@@ -87,7 +87,7 @@ class DemoDataSeeder extends Seeder
 
     public function run(): void
     {
-        // Se niega a correr fuera de local antes de crear nada.
+        // Se niega a correr fuera de local o de la demo antes de crear nada.
         $this->call([DemoUserSeeder::class, SchoolYear2027Seeder::class, SchoolProfileSeeder::class]);
 
         // Una sola vez: cifrar 680 contraseñas por separado tardaría varios minutos.

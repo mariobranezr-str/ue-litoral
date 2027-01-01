@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Support\Demo;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -106,17 +107,17 @@ class User extends Authenticatable implements PasskeyUser
 
     public function requiresTwoFactor(): bool
     {
-        return $this->role()?->requiresTwoFactor() ?? false;
+        return ! Demo::enabled() && ($this->role()?->requiresTwoFactor() ?? false);
     }
 
     public function allowsTwoFactor(): bool
     {
-        return $this->role()?->allowsTwoFactor() ?? false;
+        return ! Demo::enabled() && ($this->role()?->allowsTwoFactor() ?? false);
     }
 
     public function allowsPasskeys(): bool
     {
-        return $this->role()?->allowsPasskeys() ?? false;
+        return ! Demo::enabled() && ($this->role()?->allowsPasskeys() ?? false);
     }
 
     public function minimumPasswordLength(): int

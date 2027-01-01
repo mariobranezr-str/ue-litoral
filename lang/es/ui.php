@@ -149,6 +149,19 @@ return [
         ],
     ],
 
+    'demo' => [
+        'notice' => 'Versión de demostración · datos ficticios',
+        'title' => 'Entra con un clic',
+        'text' => 'Elige un rol para recorrer la plataforma. Los datos se restauran cada noche.',
+        'missing' => 'Faltan las cuentas de ejemplo. Hay que ejecutar demo:reset en el servidor.',
+        'roles' => [
+            'superadmin' => 'Director',
+            'administrator' => 'Secretaría',
+            'teacher' => 'Docente',
+            'student' => 'Estudiante',
+        ],
+    ],
+
     'auth_layout' => [
         'back_to_site' => 'Volver al sitio de la U.E.',
         'heading' => 'Bienvenido a la plataforma',

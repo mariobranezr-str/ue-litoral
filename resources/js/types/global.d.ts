@@ -12,6 +12,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            /** APP_DEMO: sin doble factor ni passkeys, y con acceso rápido por rol. */
+            demo: boolean;
             sidebarOpen: boolean;
             translations: Translations;
             [key: string]: unknown;

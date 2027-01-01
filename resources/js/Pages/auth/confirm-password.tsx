@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -14,20 +14,23 @@ import { useTranslations } from '@/hooks/use-translations';
 
 export default function ConfirmPassword() {
     const { t } = useTranslations();
+    const { demo } = usePage().props;
 
     return (
         <>
             <Head title={t('confirm_password.title')} />
 
-            <PasskeyVerify
-                routes={{
-                    options: confirmOptions(),
-                    submit: confirmStore(),
-                }}
-                label={t('confirm_password.passkey')}
-                loadingLabel={t('confirm_password.passkey_loading')}
-                separator={t('confirm_password.separator')}
-            />
+            {!demo && (
+                <PasskeyVerify
+                    routes={{
+                        options: confirmOptions(),
+                        submit: confirmStore(),
+                    }}
+                    label={t('confirm_password.passkey')}
+                    loadingLabel={t('confirm_password.passkey_loading')}
+                    separator={t('confirm_password.separator')}
+                />
+            )}
 
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (

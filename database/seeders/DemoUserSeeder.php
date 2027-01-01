@@ -5,12 +5,13 @@ namespace Database\Seeders;
 use App\Enums\Role;
 use App\Models\User;
 use App\Services\AccountService;
+use App\Support\Demo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Una cuenta ficticia por rol para probar los paneles en local. No repone cuentas ya creadas.
+ * Una cuenta ficticia por rol para probar los paneles, en local o en la demo. No repone cuentas ya creadas.
  */
 class DemoUserSeeder extends Seeder
 {
@@ -24,8 +25,8 @@ class DemoUserSeeder extends Seeder
 
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
-            throw new RuntimeException('Los usuarios de ejemplo solo se crean en local.');
+        if (! app()->environment('local', 'testing') && ! Demo::enabled()) {
+            throw new RuntimeException('Los usuarios de ejemplo solo se crean en local o con APP_DEMO=true.');
         }
 
         $password = (string) config('school.demo_password');
