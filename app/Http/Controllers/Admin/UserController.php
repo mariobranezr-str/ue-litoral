@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AccountService;
 use App\Services\CourseService;
 use App\Services\EnrollmentService;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,7 +107,7 @@ class UserController extends Controller
             'account' => [
                 ...$this->summary($user),
                 'email' => $user->email,
-                'last_login' => $user->last_login_at?->diffForHumans(),
+                'last_login' => Format::dateTime($user->last_login_at),
                 'birth_date' => $user->student?->birth_date?->toDateString(),
                 'guardian_name' => $user->student?->guardian_name,
                 'guardian_phone' => $user->student?->guardian_phone,
@@ -123,7 +124,7 @@ class UserController extends Controller
                 'id' => $enrollment->id,
                 'course_id' => $enrollment->course_id,
                 'status' => $enrollment->status,
-                'enrolled_on' => $enrollment->enrolled_on->format('d/m/Y'),
+                'enrolled_on' => Format::date($enrollment->enrolled_on),
                 'credentials_delivered' => $enrollment->credentials_delivered_at !== null,
             ],
             'courses' => $user->student ? $courses->options(SchoolYear::active()) : [],

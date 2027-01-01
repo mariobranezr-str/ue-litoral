@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import DateField from '@/components/date-field';
 import FormField from '@/components/form-field';
 import PanelPage from '@/components/panel-page';
 import SelectField from '@/components/select-field';
@@ -39,7 +40,7 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
             subtitle={t('school_year.subtitle')}
         >
             <div className="grid items-start gap-6 xl:grid-cols-3">
-                <section className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">
+                <section className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-4 sm:p-6 xl:col-span-2">
                     <h2 className="text-[22px] leading-tight font-bold">
                         {t('school_year.dates')}
                     </h2>
@@ -51,17 +52,15 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
                         {({ processing, errors }) => (
                             <>
                                 <div className="grid gap-5 sm:grid-cols-2">
-                                    <FormField
+                                    <DateField
                                         name="starts_on"
-                                        type="date"
                                         required
                                         label={t('school_year.starts_on')}
                                         defaultValue={year.starts_on}
                                         error={errors.starts_on}
                                     />
-                                    <FormField
+                                    <DateField
                                         name="ends_on"
-                                        type="date"
                                         required
                                         label={t('school_year.ends_on')}
                                         defaultValue={year.ends_on}
@@ -77,9 +76,8 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
                                             {term.name}
                                         </legend>
                                         <div className="clear-both grid gap-5 sm:grid-cols-2">
-                                            <FormField
+                                            <DateField
                                                 name={`term_${term.number}_starts_on`}
-                                                type="date"
                                                 required
                                                 label={t(
                                                     'school_year.term_starts_on',
@@ -91,9 +89,8 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
                                                     ]
                                                 }
                                             />
-                                            <FormField
+                                            <DateField
                                                 name={`term_${term.number}_ends_on`}
-                                                type="date"
                                                 required
                                                 label={t(
                                                     'school_year.term_ends_on',
@@ -110,7 +107,7 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
                                 ))}
                                 <Button
                                     className="self-start"
-                                    disabled={processing}
+                                    loading={processing}
                                 >
                                     {t('common.save')}
                                 </Button>
@@ -119,7 +116,7 @@ export default function SchoolYear({ year, scale, canUpdateScale }: Props) {
                     </Form>
                 </section>
 
-                <section className="flex min-w-0 flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6">
+                <section className="flex min-w-0 flex-col gap-5 rounded-xl bg-card p-4 sm:p-6">
                     <div>
                         <h2 className="text-[22px] leading-tight font-bold">
                             {t('school_year.scale')}
@@ -193,7 +190,7 @@ function ScaleForm({ scale }: Pick<Props, 'scale'>) {
                             </option>
                         ))}
                     </SelectField>
-                    <Button className="self-start" disabled={processing}>
+                    <Button className="self-start" loading={processing}>
                         {t('common.save')}
                     </Button>
                 </>

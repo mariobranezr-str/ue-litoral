@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import DateField from '@/components/date-field';
 import FormField from '@/components/form-field';
 import { useTranslations } from '@/hooks/use-translations';
 import type { Account, Role } from '@/types';
@@ -66,11 +67,10 @@ export default function AccountFields({
 
             {role === 'student' ? (
                 <>
-                    <FormField
+                    <DateField
                         name="birth_date"
-                        type="date"
                         label={t('users.birth_date')}
-                        defaultValue={account?.birth_date ?? ''}
+                        defaultValue={account?.birth_date}
                         error={errors.birth_date}
                     />
                     <FormField
@@ -103,11 +103,10 @@ export default function AccountFields({
             )}
 
             {role === 'teacher' && (
-                <FormField
+                <DateField
                     name="hired_on"
-                    type="date"
                     label={t('users.hired_on')}
-                    defaultValue={account?.hired_on ?? ''}
+                    defaultValue={account?.hired_on}
                     error={errors.hired_on}
                 />
             )}
