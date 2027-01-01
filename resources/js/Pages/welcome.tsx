@@ -25,9 +25,7 @@ export default function Welcome({ school, year, figures, news }: Props) {
 
     return (
         <div data-landing>
-            <Head title={t('landing.title')}>
-                <meta name="description" content={t('landing.description')} />
-            </Head>
+            <Head title={t('landing.title')} />
 
             <a
                 href="#contenido"

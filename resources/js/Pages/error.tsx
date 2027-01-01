@@ -8,7 +8,7 @@ import { dashboard, home } from '@/routes';
 export default function ErrorPage({
     status,
 }: {
-    status: 403 | 404 | 500 | 503;
+    status: 403 | 404 | 429 | 500 | 503;
 }) {
     const { t } = useTranslations();
     const { auth } = usePage().props;

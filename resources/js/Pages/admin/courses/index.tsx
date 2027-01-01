@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Plus, School } from 'lucide-react';
 import PanelPage from '@/components/panel-page';
 import PanelSection from '@/components/panel-section';
 import { Badge } from '@/components/ui/badge';
@@ -48,7 +48,13 @@ export default function CoursesIndex({
             {courses.length === 0 && (
                 <PanelSection
                     title={t('courses.title')}
+                    icon={School}
                     emptyText={t('courses.empty')}
+                    emptyAction={
+                        <Button variant="outline" asChild>
+                            <Link href={create()}>{t('courses.new')}</Link>
+                        </Button>
+                    }
                 />
             )}
             {levels.map((level) => {
@@ -84,7 +90,7 @@ function CourseCard({ course }: { course: Course }) {
     return (
         <Link
             href={edit(course.id)}
-            className="flex h-full flex-col gap-2 rounded-lg border bg-card p-5 outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring"
+            className="flex h-full flex-col gap-2 rounded-lg border border-transparent bg-card p-5 outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring"
         >
             <span className="font-heading text-xl font-bold">
                 {course.name}

@@ -102,7 +102,11 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             {error && <InputError message={translatePasskeyError(error, t)} />}
 
             <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
+                <Button
+                    type="submit"
+                    loading={isLoading}
+                    disabled={!name.trim()}
+                >
                     {t(
                         isLoading
                             ? 'passkeys.registering'

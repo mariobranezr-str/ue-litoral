@@ -40,7 +40,7 @@ export default function CredentialsToggle({
                     />
                     <Button
                         variant="ghost"
-                        disabled={processing}
+                        loading={processing}
                         aria-label={t(
                             delivered
                                 ? 'enrollments.mark_pending_for'

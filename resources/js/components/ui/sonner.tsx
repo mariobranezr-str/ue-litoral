@@ -8,7 +8,8 @@ function Toaster({ ...props }: ToasterProps) {
         <Sonner
             theme="light"
             className="toaster group"
-            position="bottom-right"
+            position="top-right"
+            containerAriaLabel={document.body.dataset.notifications}
             style={
                 {
                     '--normal-bg': 'var(--popover)',
@@ -21,4 +22,4 @@ function Toaster({ ...props }: ToasterProps) {
     );
 }
 
-export { Toaster };
+export default Toaster;

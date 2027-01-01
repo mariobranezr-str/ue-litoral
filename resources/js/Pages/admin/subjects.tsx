@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { BookOpen, Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import FormField from '@/components/form-field';
@@ -59,10 +59,18 @@ export default function Subjects({
             {subjects.length === 0 ? (
                 <PanelSection
                     title={t('subjects.title')}
+                    icon={BookOpen}
                     emptyText={t('subjects.empty')}
+                    emptyAction={
+                        <SubjectDialog colors={colors}>
+                            <Button variant="outline">
+                                {t('subjects.new')}
+                            </Button>
+                        </SubjectDialog>
+                    }
                 />
             ) : (
-                <ul className="flex flex-col rounded-xl border bg-card px-4 sm:px-6">
+                <ul className="flex flex-col rounded-xl bg-card px-4 sm:px-6">
                     {subjects.map((subject) => (
                         <li
                             key={subject.id}
@@ -205,7 +213,7 @@ function SubjectDialog({
                                 </SelectField>
                             )}
                             <DialogFooter>
-                                <Button disabled={processing}>
+                                <Button loading={processing}>
                                     {t('common.save')}
                                 </Button>
                             </DialogFooter>

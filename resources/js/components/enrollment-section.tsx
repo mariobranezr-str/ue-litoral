@@ -1,11 +1,14 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
+import { School } from 'lucide-react';
 import CourseOptions from '@/components/course-options';
 import CredentialsToggle, {
     CredentialsBadge,
 } from '@/components/credentials-toggle';
+import EmptyState from '@/components/empty-state';
 import SelectField from '@/components/select-field';
 import { Button } from '@/components/ui/button';
 import { useTranslations } from '@/hooks/use-translations';
+import { create as createCourse } from '@/routes/admin/courses';
 import { store, update } from '@/routes/admin/enrollments';
 import type { CourseOption, EnrollmentStatus } from '@/types';
 
@@ -34,7 +37,7 @@ export default function EnrollmentSection({
     const { t } = useTranslations();
 
     return (
-        <section className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 sm:p-6 xl:col-span-2">
+        <section className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4 sm:p-6 xl:col-span-2">
             <div>
                 <h2 className="text-[22px] leading-tight font-bold">
                     {t('enrollments.section')}
@@ -49,9 +52,17 @@ export default function EnrollmentSection({
             </div>
 
             {courses.length === 0 ? (
-                <p className="rounded-md bg-background p-4 text-[15px]">
-                    {t('enrollments.no_courses')}
-                </p>
+                <EmptyState
+                    icon={School}
+                    text={t('enrollments.no_courses')}
+                    action={
+                        <Button variant="outline" asChild>
+                            <Link href={createCourse()}>
+                                {t('courses.new')}
+                            </Link>
+                        </Button>
+                    }
+                />
             ) : (
                 <Form
                     key={enrollment?.id ?? 'new'}
@@ -99,10 +110,7 @@ export default function EnrollmentSection({
                                     </SelectField>
                                 )}
                             </div>
-                            <Button
-                                className="self-start"
-                                disabled={processing}
-                            >
+                            <Button className="self-start" loading={processing}>
                                 {enrollment
                                     ? t('common.save')
                                     : t('enrollments.enroll')}

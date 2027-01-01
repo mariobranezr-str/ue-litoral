@@ -10,7 +10,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
-use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,8 +31,9 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsurePasswordChanged::class,
             EnsureTwoFactorEnabled::class,
             RestrictSecurityFeatures::class,
+            // Sin AddLinkHeadersForPreloadedAssets: repite las precargas que ya van en el HTML y las
+            // cabeceras no caben en el búfer de Nginx (502).
             HandleInertiaRequests::class,
-            AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -1,67 +1,65 @@
-import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { Link, router, usePage } from '@inertiajs/react';
+import { LogOut, UserCog } from 'lucide-react';
 import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    useSidebar,
 } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
-import { UserMenuContent } from '@/components/user-menu-content';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useTranslations } from '@/hooks/use-translations';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { logout } from '@/routes';
+import { edit } from '@/routes/profile';
+import { edit as security } from '@/routes/security';
 
+/** Quién ingresó, su cuenta y la salida, siempre a la vista como en el diseño. */
 export function NavUser() {
     const { t } = useTranslations();
     const { auth } = usePage().props;
-    const { state } = useSidebar();
-    const isMobile = useIsMobile();
+    const { isCurrentUrl } = useCurrentUrl();
 
     if (!auth.user) {
         return null;
     }
 
     return (
-        <SidebarMenu>
-            <SidebarMenuItem>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton
-                            size="lg"
-                            className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
-                            data-test="sidebar-menu-button"
-                        >
-                            <UserInfo
-                                user={auth.user}
-                                detail={
-                                    auth.role
-                                        ? t(`roles.${auth.role}`)
-                                        : undefined
-                                }
-                            />
-                            <ChevronsUpDown className="ml-auto size-4" />
-                        </SidebarMenuButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-                        align="end"
-                        side={
-                            isMobile
-                                ? 'bottom'
-                                : state === 'collapsed'
-                                  ? 'left'
-                                  : 'bottom'
+        <div className="flex flex-col gap-2 border-t border-[#22406A] pt-3">
+            <div className="flex items-center gap-2.5 px-2 group-data-[collapsible=icon]:px-0.5">
+                <UserInfo
+                    user={auth.user}
+                    role={auth.role}
+                    detail={auth.role ? t(`roles.${auth.role}`) : undefined}
+                />
+            </div>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={
+                            isCurrentUrl(edit()) || isCurrentUrl(security())
                         }
+                        tooltip={t('nav.settings')}
                     >
-                        <UserMenuContent user={auth.user} />
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </SidebarMenuItem>
-        </SidebarMenu>
+                        <Link href={edit()} prefetch>
+                            <UserCog />
+                            <span>{t('nav.settings')}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                    <SidebarMenuButton asChild tooltip={t('nav.logout')}>
+                        <Link
+                            href={logout()}
+                            as="button"
+                            onClick={() => router.flushAll()}
+                            data-test="logout-button"
+                        >
+                            <LogOut />
+                            <span>{t('nav.logout')}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </div>
     );
 }

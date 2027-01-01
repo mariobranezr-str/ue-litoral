@@ -18,8 +18,8 @@ export default function AuthLayout({
     const { t } = useTranslations();
 
     return (
-        <div className="flex min-h-svh flex-col lg:flex-row">
-            <div className="relative flex flex-col justify-between gap-6 overflow-hidden bg-navy p-6 text-white sm:p-8 lg:flex-1 lg:gap-12 lg:p-12">
+        <div data-auth className="flex min-h-svh flex-col lg:flex-row">
+            <aside className="relative flex flex-col justify-between gap-6 overflow-hidden bg-navy p-6 text-white sm:p-8 lg:flex-1 lg:gap-12 lg:p-12">
                 <GlobeBackdrop />
 
                 <Link
@@ -48,7 +48,7 @@ export default function AuthLayout({
                 <span className="relative hidden text-[13px] text-[#9FB3C8] lg:block">
                     {t('school.year')}
                 </span>
-            </div>
+            </aside>
 
             <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
                 <div className="flex w-full max-w-[420px] flex-col gap-5 rounded-2xl border bg-card p-6 sm:p-10">

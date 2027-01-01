@@ -14,8 +14,14 @@ export default defineConfig({
             fonts: [
                 // Bunny sirve las mismas familias de Google Fonts; el build las
                 // copia al proyecto y el navegador no consulta a terceros.
-                bunny('Inter', { weights: [400, 500, 600, 700] }),
-                bunny('Space Grotesk', { weights: [500, 600, 700] }),
+                bunny('Inter', {
+                    weights: [400, 600, 700],
+                    preload: [{ weight: 400 }, { weight: 600 }],
+                }),
+                // Solo se adelantan los pesos que se ven al abrir la página.
+                bunny('Space Grotesk', {
+                    weights: [700],
+                }),
             ],
         }),
         inertia(),

@@ -75,9 +75,9 @@ class LandingTest extends TestCase
 
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
             ->has('news', 3)
-            ->where('news.0.date', '10 de mayo de 2027')
-            ->where('news.1.date', '5 de abril de 2027')
-            ->where('news.2.date', '23 de marzo de 2027')
+            ->where('news.0.date', '10/05/2027')
+            ->where('news.1.date', '05/04/2027')
+            ->where('news.2.date', '23/03/2027')
             ->missing('news.0.author_id'));
     }
 

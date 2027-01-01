@@ -6,6 +6,7 @@ use App\Models\NewsPost;
 use App\Models\SchoolProfile;
 use App\Models\SchoolYear;
 use App\Services\SchoolFigures;
+use App\Support\Format;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -39,7 +40,7 @@ class LandingController extends Controller
                     'id' => $post->id,
                     'title' => $post->title,
                     'excerpt' => $post->excerpt,
-                    'date' => $post->published_at?->translatedFormat('j \d\e F \d\e Y'),
+                    'date' => Format::date($post->published_at),
                 ]),
         ]);
     }

@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import { useEffect, useRef, useState } from 'react';
 import Heading from '@/components/heading';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
@@ -70,12 +71,17 @@ export default function ManageTwoFactor(props: Props) {
                         </p>
                     ) : (
                         <div className="relative inline">
-                            <Form {...disable.form()}>
+                            <Form
+                                {...disable.form()}
+                                onSuccess={() =>
+                                    toast.success(t('two_factor.disabled'))
+                                }
+                            >
                                 {({ processing }) => (
                                     <Button
                                         variant="destructive"
                                         type="submit"
-                                        disabled={processing}
+                                        loading={processing}
                                     >
                                         {t('two_factor.disable')}
                                     </Button>
@@ -110,7 +116,7 @@ export default function ManageTwoFactor(props: Props) {
                                 onSuccess={() => setShowSetupModal(true)}
                             >
                                 {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
+                                    <Button type="submit" loading={processing}>
                                         {t('two_factor.enable')}
                                     </Button>
                                 )}

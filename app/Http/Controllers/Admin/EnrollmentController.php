@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\CourseService;
 use App\Services\EnrollmentService;
+use App\Support\Format;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,7 +107,7 @@ class EnrollmentController extends Controller
             'user_id' => $enrollment->student->user_id,
             'name' => $enrollment->student->user->name,
             'course' => $enrollment->course->shortName(),
-            'enrolled_on' => $enrollment->enrolled_on->format('d/m/Y'),
+            'enrolled_on' => Format::date($enrollment->enrolled_on),
             'status' => $enrollment->status,
             'credentials_delivered' => $enrollment->credentials_delivered_at !== null,
         ];

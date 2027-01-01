@@ -47,15 +47,15 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                     </div>
                     <p className="text-sm text-muted-foreground">
                         {t('passkeys.added', {
-                            time: passkey.created_at_diff,
+                            time: passkey.created_at,
                         })}
-                        {passkey.last_used_at_diff && (
+                        {passkey.last_used_at && (
                             <>
                                 <span className="mx-1 text-muted-foreground/50">
                                     /
                                 </span>
                                 {t('passkeys.last_used', {
-                                    time: passkey.last_used_at_diff,
+                                    time: passkey.last_used_at,
                                 })}
                             </>
                         )}
@@ -90,7 +90,7 @@ export default function PasskeyItem({ passkey, onDelete }: Props) {
                         <Button
                             variant="destructive"
                             onClick={handleDelete}
-                            disabled={isDeleting}
+                            loading={isDeleting}
                         >
                             {t(
                                 isDeleting

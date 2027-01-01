@@ -7,6 +7,7 @@ import {
     School,
     Users,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -18,7 +19,9 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
+import { useTranslations } from '@/hooks/use-translations';
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as coursesIndex } from '@/routes/admin/courses';
@@ -71,16 +74,33 @@ const navItems: Record<Role, NavItem[]> = {
 };
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { t } = useTranslations();
+    const { url, props } = usePage();
+    const { auth } = props;
+    const { setOpenMobile } = useSidebar();
+
+    // En el celular el menú tapa la página: se cierra al llegar a otra.
+    useEffect(() => setOpenMobile(false), [url, setOpenMobile]);
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            className="h-14 px-2"
+                            asChild
+                        >
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <AppLogo
+                                    subtitle={
+                                        navItems.superadmin ===
+                                        (auth.role && navItems[auth.role])
+                                            ? t('roles.administrator')
+                                            : undefined
+                                    }
+                                />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -88,7 +108,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={auth.role ? navItems[auth.role] : []} />
+                {auth.role && (
+                    <NavMain role={auth.role} items={navItems[auth.role]} />
+                )}
             </SidebarContent>
 
             <SidebarFooter>
