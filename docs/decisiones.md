@@ -654,6 +654,40 @@ cualquier VPS, y la guía anota qué cambiaría con Render + Neon.
 - Las fechas de los trimestres de 2027 siguen provisionales hasta el calendario oficial.
 - El plan del Sprint 2 está propuesto y **aún no aprobado**.
 
+## 2026-12-31 · Versión beta — Auditoría de interfaz
+
+### Diferencias con los diseños que se mantienen
+Los paneles siguen `design/pantallas`, salvo:
+
+- **Barra azul oscuro también en administración** (ya aprobada). Lo que cambia por panel es el
+  color de la sección abierta: blanco en administración, turquesa en docente y azul en estudiante.
+- **Solo se muestran secciones y botones que ya funcionan.** No están «Horarios», «Reportes IA»,
+  «Nueva tarea», la campana ni el aviso de pensión pendiente: llegan con su sprint.
+- **La etiqueta «Reporte generado con IA»** se pondrá cuando exista el reporte.
+- Se conservan la ruta de navegación y el botón para contraer el menú, que el diseño no tenía.
+
+### Fechas y montos
+Todo sale como **dd/mm/aaaa** y **Bs 450,00**, desde `App\Support\Format`. El campo de fecha del
+navegador usa el formato de su propio idioma, así que se reemplazó por `date-field.tsx`, que solo
+toma de él el calendario. Al servidor sigue llegando `aaaa-mm-dd`.
+
+### Turquesa para texto
+`#0B7F86` daba un contraste de 4,41 sobre el fondo gris, menos que el 4,5 del brief. Para texto
+se usa `#0A757C`; el turquesa de la marca no cambia.
+
+### Velocidad de la primera carga
+- El titular de la portada va en el HTML (`partials/landing-shell.blade.php`) y se lee antes de
+  que cargue React. **Si cambia el texto o el espaciado de `hero.tsx`, hay que cambiar ese archivo.**
+- El diseño de los paneles se descarga solo donde se usa (`layouts/lazy.tsx`).
+- Solo se descargan los pesos de fuente que usan los diseños: 400, 600 y 700.
+- Se quitó `AddLinkHeadersForPreloadedAssets`: al dividir el JavaScript en más archivos, sus
+  cabeceras superaban el búfer de Nginx y el login respondía 502.
+
+### Vista previa al compartir
+WhatsApp lee los datos del HTML y necesita que `APP_URL` tenga el dominio público con `https`.
+
+---
+
 ## Pendientes para la Fase 4
 
 ### Versión de Laravel y starter kit — VERIFICADO el 2026-12-30
